@@ -6,31 +6,30 @@ defineProps<{ facts: FunFact[] }>()
 </script>
 
 <template>
-  <ul class="stack">
-    <li v-for="fact in facts" :key="fact.id" class="card fact">
-      <span class="fact__icon">
-        <AppIcon :name="fact.icon" />
-      </span>
+  <ul class="facts">
+    <li v-for="fact in facts" :key="fact.id" class="fact">
+      <AppIcon :name="fact.icon" class="fact__icon" />
       <p>{{ fact.message }}</p>
     </li>
   </ul>
 </template>
 
 <style scoped>
-.fact {
+.facts {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
 .fact__icon {
-  display: grid;
-  place-items: center;
   flex: none;
-  width: var(--tap-size);
-  height: var(--tap-size);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  margin-top: var(--space-1);
+  color: var(--color-accent-ink);
 }
 </style>
