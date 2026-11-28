@@ -3,8 +3,10 @@ import { gsap } from 'gsap'
 
 const RIGHT_SHOULDER = '98 84'
 const LEFT_SHOULDER = '24 90'
+const RIGHT_ARM_LOWERED = 108
 const FULL_MOTION = '(prefers-reduced-motion: no-preference)'
 const BLINK_PAUSE_SECONDS = 3.5
+const WAVE_LOOP_PAUSE_SECONDS = 1.6
 
 export type MascotGesture = 'wave' | 'cheer'
 
@@ -24,6 +26,13 @@ interface MascotElements {
   rightArm: SVGGElement
   leftArm: SVGGElement
   bubble: HTMLElement
+}
+
+interface GestureScript {
+  rest?: (elements: MascotElements) => void
+  intro: (elements: MascotElements) => gsap.core.Timeline
+  replay: (elements: MascotElements) => gsap.core.Timeline
+  idle?: (elements: MascotElements) => gsap.core.Timeline
 }
 
 function wave(elements: MascotElements, times: number): gsap.core.Timeline {
@@ -48,11 +57,12 @@ function cheer(elements: MascotElements, hops: number): gsap.core.Timeline {
       .to(elements.body, { scaleY: 1, scaleX: 1, y: 0, duration: 0.25, ease: 'power2.in' })
   }
   return timeline
-    .to([elements.leftArm, elements.rightArm], { rotation: 0, duration: 0.3, ease: 'power2.out' })
+    .to(elements.leftArm, { rotation: 0, svgOrigin: LEFT_SHOULDER, duration: 0.35, ease: 'power2.out' })
+    .to(elements.rightArm, { rotation: RIGHT_ARM_LOWERED, svgOrigin: RIGHT_SHOULDER, duration: 0.35, ease: 'power2.out' }, '<')
     .to(elements.body, { scaleY: 0.94, scaleX: 1.04, duration: 0.08, yoyo: true, repeat: 1 }, '<')
 }
 
-const GESTURES: Record<MascotGesture, { intro: (elements: MascotElements) => gsap.core.Timeline; replay: (elements: MascotElements) => gsap.core.Timeline }> = {
+const GESTURES: Record<MascotGesture, GestureScript> = {
   wave: {
     intro: (elements) => wave(elements, 3),
     replay: (elements) =>
@@ -61,8 +71,12 @@ const GESTURES: Record<MascotGesture, { intro: (elements: MascotElements) => gsa
         .to(elements.body, { y: -18, duration: 0.22, ease: 'power2.out' })
         .to(elements.body, { y: 0, duration: 0.45, ease: 'bounce.out' })
         .add(wave(elements, 2), 0),
+    idle: (elements) => gsap.timeline({ repeat: -1, repeatDelay: WAVE_LOOP_PAUSE_SECONDS }).add(wave(elements, 2), WAVE_LOOP_PAUSE_SECONDS),
   },
   cheer: {
+    rest: (elements) => {
+      gsap.set(elements.rightArm, { rotation: RIGHT_ARM_LOWERED, svgOrigin: RIGHT_SHOULDER })
+    },
     intro: (elements) => cheer(elements, 2),
     replay: (elements) => cheer(elements, 2),
   },
@@ -81,13 +95,17 @@ export function useMascotAnimation(parts: MascotParts, gesture: MascotGesture) {
     const elements = elementsOf(parts)
     if (!elements) return
 
+    const script = GESTURES[gesture]
+    script.rest?.(elements)
+
     media = gsap.matchMedia()
     media.add(FULL_MOTION, () => {
+      const idle = script.idle?.(elements).pause() ?? null
       gsap
-        .timeline()
+        .timeline({ onComplete: () => void idle?.play() })
         .from(elements.body, { y: -40, scale: 0.6, opacity: 0, transformOrigin: '50% 100%', duration: 0.7, ease: 'back.out(2.2)' })
         .from(elements.bubble, { scale: 0.85, opacity: 0, x: -8, transformOrigin: '0% 50%', duration: 0.4, ease: 'back.out(2)' }, '-=0.25')
-        .add(GESTURES[gesture].intro(elements), '-=0.2')
+        .add(script.intro(elements), '-=0.2')
 
       gsap.to(elements.pose, { scaleY: 1.03, scaleX: 0.985, transformOrigin: '50% 100%', duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 })
       gsap.timeline({ repeat: -1, repeatDelay: BLINK_PAUSE_SECONDS, delay: 2.5 }).to(elements.eyes, {
@@ -99,7 +117,8 @@ export function useMascotAnimation(parts: MascotParts, gesture: MascotGesture) {
       })
 
       replay = () => {
-        GESTURES[gesture].replay(elements)
+        idle?.pause()
+        script.replay(elements).eventCallback('onComplete', () => void idle?.restart())
       }
       return () => {
         replay = null
