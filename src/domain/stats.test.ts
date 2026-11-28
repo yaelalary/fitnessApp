@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Session, SessionEntry } from './types'
-import { buildProgression, recentActivity, summarizeProgression, weeklySessionCounts } from './stats'
+import { buildProgression, followedExercises, recentActivity, summarizeProgression, weeklySessionCounts, withoutFollowedExercise } from './stats'
+import { createExercise } from './exercises'
 import { epleyOneRepMax, METRICS } from './metrics'
 
 function entry(overrides: Partial<SessionEntry>): SessionEntry {
@@ -24,6 +25,23 @@ function session(id: string, date: string, entries: SessionEntry[]): Session {
 }
 
 const set = (reps: number, weightKg: number) => ({ reps, weightKg, done: true })
+
+describe('exercices suivis', () => {
+  const squat = { ...createExercise('strength'), id: 'squat', name: 'Squat' }
+  const press = { ...createExercise('strength'), id: 'press', name: 'Presse' }
+
+  it('ne garde que les exercices choisis, dans l’ordre de la liste, sans les identifiants disparus', () => {
+    expect(followedExercises([press, squat], ['squat', 'supprime', 'press']).map((exercise) => exercise.id)).toEqual(['press', 'squat'])
+  })
+
+  it('ne suit rien par défaut', () => {
+    expect(followedExercises([press, squat], [])).toEqual([])
+  })
+
+  it('retire un exercice supprimé des exercices suivis', () => {
+    expect(withoutFollowedExercise(['squat', 'press'], 'squat')).toEqual(['press'])
+  })
+})
 
 describe('metrics', () => {
   it('ignore les séries sans répétition pour la charge max', () => {

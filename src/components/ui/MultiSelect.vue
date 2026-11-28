@@ -21,7 +21,7 @@ const props = withDefaults(
   defineProps<{ modelValue: string[]; groups: readonly MultiSelectGroup[]; title: string; id?: string; placeholder?: string }>(),
   { id: undefined, placeholder: 'Choisir…' },
 )
-const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string[]]; closed: [] }>()
 
 const open = ref(false)
 
@@ -33,6 +33,12 @@ const summary = computed(() => props.modelValue.map((value) => labelByValue.valu
 const hasSelection = computed(() => props.modelValue.length > 0)
 const triggerText = computed(() => (hasSelection.value ? summary.value : props.placeholder))
 
+function close() {
+  if (!open.value) return
+  open.value = false
+  emit('closed')
+}
+
 function toggle(value: string) {
   emit('update:modelValue', toggleValue(props.modelValue, value))
 }
@@ -43,7 +49,7 @@ function toggle(value: string) {
     <span class="truncate multi-select__text" :class="{ 'multi-select__placeholder': !hasSelection }">{{ triggerText }}</span>
   </button>
 
-  <AppDialog :open="open" :title="title" @close="open = false">
+  <AppDialog :open="open" :title="title" @close="close">
     <div class="stack-lg">
       <fieldset v-for="group in groups" :key="group.label" class="multi-select__group">
         <legend class="eyebrow">{{ group.label }}</legend>
@@ -55,7 +61,7 @@ function toggle(value: string) {
           @update:model-value="toggle(option.value)"
         />
       </fieldset>
-      <AppButton variant="primary" icon="check" block @click="open = false">Valider</AppButton>
+      <AppButton variant="primary" icon="check" block @click="close">Valider</AppButton>
     </div>
   </AppDialog>
 </template>

@@ -89,7 +89,11 @@ export function recentActivity(sessions: readonly Session[], today: string, days
   )
 }
 
-export function exercisesWithHistory(exercises: readonly Exercise[], sessions: readonly Session[]): Exercise[] {
-  const tracked = new Set(sessions.flatMap((session) => session.entries.map((entry) => entry.exerciseId)))
-  return exercises.filter((exercise) => tracked.has(exercise.id))
+export function followedExercises(exercises: readonly Exercise[], followedIds: readonly string[]): Exercise[] {
+  const followed = new Set(followedIds)
+  return exercises.filter((exercise) => followed.has(exercise.id))
+}
+
+export function withoutFollowedExercise(followedIds: readonly string[], exerciseId: string): string[] {
+  return followedIds.filter((id) => id !== exerciseId)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeExerciseCategory, createExercise, describeTargets, filterExercises, validateExercise } from './exercises'
+import { changeExerciseCategory, createExercise, describeTargets, exerciseOptionGroups, filterExercises, validateExercise } from './exercises'
 import { moveItem, upsertById } from './collections'
 import { formatDuration, formatRest, joinMinutes, formatWeekRange, splitMinutes, startOfWeekIso } from './dates'
 import { validateRoutine, removeExerciseFromRoutines, createRoutine } from './routines'
@@ -39,6 +39,20 @@ describe('describeTargets', () => {
     )
     expect(describeTargets({ sets: 2, reps: 30, weightKg: 0, restSeconds: 0, durationMinutes: 0 }, 'stretching')).toBe('2 × 30 s')
     expect(describeTargets({ sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 20 }, 'cardio')).toBe('20 min')
+  })
+})
+
+describe('exerciseOptionGroups', () => {
+  it('regroupe les exercices par catégorie, triés par nom, sans groupe vide', () => {
+    const exercises = [
+      { ...createExercise('strength'), id: 's', name: 'Squat' },
+      { ...createExercise('cardio'), id: 't', name: 'Tapis' },
+      { ...createExercise('strength'), id: 'p', name: 'Presse' },
+    ]
+    expect(exerciseOptionGroups(exercises)).toEqual([
+      { label: 'Musculation', options: [{ value: 'p', label: 'Presse' }, { value: 's', label: 'Squat' }] },
+      { label: 'Cardio', options: [{ value: 't', label: 'Tapis' }] },
+    ])
   })
 })
 

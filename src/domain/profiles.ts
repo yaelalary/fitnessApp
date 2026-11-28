@@ -156,6 +156,7 @@ export function normalizeProfile(value: unknown): Profile | null {
     routines: asArray(raw.routines).map(normalizeRoutine),
     sessions: asArray(raw.sessions).map(normalizeSession).filter((session) => session.date !== ''),
     measures: asArray(raw.measures).map(normalizeMeasure).filter((measure) => measure.name !== ''),
+    statsExerciseIds: asArray(raw.statsExerciseIds).filter((id): id is string => typeof id === 'string'),
     updatedAt: asString(raw.updatedAt),
   }
 }
@@ -165,7 +166,7 @@ export function serializeProfile(profile: Profile): string {
   return JSON.stringify({ ...profile, exercises }, null, 1)
 }
 export function createProfile(name: string, now: Date = new Date()): Profile {
-  return { id: createId(), name: name.trim(), exercises: [], routines: [], sessions: [], measures: [], updatedAt: now.toISOString() }
+  return { id: createId(), name: name.trim(), exercises: [], routines: [], sessions: [], measures: [], statsExerciseIds: [], updatedAt: now.toISOString() }
 }
 
 export function touchProfile(profile: Profile, now: Date = new Date()): Profile {

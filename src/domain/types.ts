@@ -90,6 +90,7 @@ export interface Profile {
   routines: Routine[]
   sessions: Session[]
   measures: Measure[]
+  statsExerciseIds: string[]
   updatedAt: string
 }
 

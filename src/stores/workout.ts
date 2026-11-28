@@ -5,6 +5,7 @@ import { applyTargetsToExercise } from '@/domain/exerciseDefaults'
 import { findById, indexById, removeById, upsertById } from '@/domain/collections'
 import { sortExercises } from '@/domain/exercises'
 import { addSessionExercisesToRoutine, removeExerciseFromRoutines } from '@/domain/routines'
+import { withoutFollowedExercise } from '@/domain/stats'
 import { sortSessionsDesc } from '@/domain/sessions'
 import { createProfile, touchProfile } from '@/domain/profiles'
 import { planImageChange, releaseImage, storedFileOf, type ImageInput } from '@/domain/images'
@@ -19,6 +20,7 @@ import {
   withoutUnknownDeletions,
 } from '@/domain/storageFiles'
 import { createGistFileStore, createLocalFileStore, type FileStore } from '@/services/fileStores'
+import { serialize } from '@/services/serialize'
 import { createGist } from '@/services/gistApi'
 import { useSettingsStore } from './settings'
 
@@ -45,6 +47,7 @@ export const useWorkoutStore = defineStore('workout', () => {
   )
   const sessions = computed(() => sortSessionsDesc(activeProfile.value?.sessions ?? []))
   const measures = computed(() => activeProfile.value?.measures ?? [])
+  const followedExerciseIds = computed(() => activeProfile.value?.statsExerciseIds ?? [])
   const storageKind = computed<FileStore['kind']>(() => (settings.isGistConnected ? 'gist' : 'local'))
 
   function fileStore(): FileStore {
@@ -82,10 +85,10 @@ export const useWorkoutStore = defineStore('workout', () => {
     return activeProfile.value
   }
 
-  async function updateActiveProfile(update: (profile: Profile) => Profile, extraChanges: FileChanges = {}) {
+  const updateActiveProfile = serialize(async (update: (profile: Profile) => Profile, extraChanges: FileChanges = {}) => {
     const next = touchProfile(update(requireActiveProfile()))
     await commit(upsertById(profiles.value, next), { ...extraChanges, ...profileFileChanges(next) })
-  }
+  })
 
   async function saveExercise(exercise: Exercise, imageInput: ImageInput): Promise<Exercise> {
     const previous = findById(requireActiveProfile().exercises, exercise.id)
@@ -118,9 +121,14 @@ export const useWorkoutStore = defineStore('workout', () => {
         ...profile,
         exercises: removeById(profile.exercises, exerciseId),
         routines: removeExerciseFromRoutines(profile.routines, exerciseId),
+        statsExerciseIds: withoutFollowedExercise(profile.statsExerciseIds, exerciseId),
       }),
       releaseImage(exercise?.image ?? null),
     )
+  }
+
+  async function saveFollowedExercises(exerciseIds: string[]) {
+    await updateActiveProfile((profile) => ({ ...profile, statsExerciseIds: [...exerciseIds] }))
   }
 
   async function saveRoutine(routine: Routine) {
@@ -203,6 +211,7 @@ export const useWorkoutStore = defineStore('workout', () => {
     routines,
     sessions,
     measures,
+    followedExerciseIds,
     storageKind,
     load,
     saveExercise,
@@ -210,6 +219,7 @@ export const useWorkoutStore = defineStore('workout', () => {
     saveMeasure,
     deleteMeasure,
     deleteExercise,
+    saveFollowedExercises,
     saveRoutine,
     addSessionExercisesToItsRoutine,
     deleteRoutine,

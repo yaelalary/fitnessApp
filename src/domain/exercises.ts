@@ -1,5 +1,5 @@
 import type { BrandId, CategoryId, Exercise, ExerciseTargets, SetTarget } from './types'
-import { CATEGORIES, categoryOf, formatReps, type CategoryConfig } from './categories'
+import { CATEGORIES, CATEGORY_ORDER, categoryOf, formatReps, type CategoryConfig } from './categories'
 import { hasIdenticalSets, targetSets } from './setTargets'
 import { BRANDS, findMachine, type CatalogEntry } from './machines'
 import { createId } from './ids'
@@ -99,6 +99,19 @@ export function describeEquipment(exercise: Exercise): string {
 
 export function sortExercises(exercises: readonly Exercise[]): Exercise[] {
   return [...exercises].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+}
+
+export interface ExerciseOptionGroup {
+  label: string
+  options: { value: string; label: string }[]
+}
+
+export function exerciseOptionGroups(exercises: readonly Exercise[]): ExerciseOptionGroup[] {
+  const sorted = sortExercises(exercises)
+  return CATEGORY_ORDER.map((category) => ({
+    label: CATEGORIES[category].pluralLabel,
+    options: sorted.filter((exercise) => exercise.category === category).map((exercise) => ({ value: exercise.id, label: exercise.name })),
+  })).filter((group) => group.options.length > 0)
 }
 
 export function filterExercises(exercises: readonly Exercise[], category: CategoryId | null, query: string): Exercise[] {

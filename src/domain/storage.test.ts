@@ -93,6 +93,12 @@ describe('normalizeProfile', () => {
     expect(profile?.exercises[0]).toMatchObject({ category: 'strength', brand: null, image: null, defaults: { sets: 4, reps: 0, weightKg: 0 } })
     expect(profile?.routines).toEqual([])
     expect(profile?.sessions).toEqual([])
+    expect(profile?.statsExerciseIds).toEqual([])
+  })
+
+  it('garde les exercices suivis dans les statistiques en ignorant les valeurs invalides', () => {
+    const profile = normalizeProfile({ id: 'p', name: 'Alex', statsExerciseIds: ['squat', 3, null, 'press'] })
+    expect(profile?.statsExerciseIds).toEqual(['squat', 'press'])
   })
 
   it('transforme l’ancien cardio en un palier unique, en gardant sa durée et son état coché', () => {
