@@ -13,6 +13,11 @@ export function sortSessionsDesc(sessions: readonly Session[]): Session[] {
   return [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
 }
 
+export function finishedSessions(sessions: readonly Session[], drafts: readonly Session[]): Session[] {
+  const inProgress = new Set(drafts.map((draft) => draft.id))
+  return sessions.filter((session) => !inProgress.has(session.id))
+}
+
 export function findLastEntry(
   sessions: readonly Session[],
   exerciseId: string,

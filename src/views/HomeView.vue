@@ -2,16 +2,16 @@
 import { computed } from 'vue'
 import { useWorkoutStore } from '@/stores/workout'
 import { useSessionLauncher } from '@/composables/useSessionLauncher'
-import { listSessionDrafts } from '@/services/sessionDrafts'
+import { useSessionDrafts } from '@/composables/useSessionDrafts'
 import { RECENT_DAYS, recentActivity } from '@/domain/stats'
 import { daysSinceLastSession, greetingFor } from '@/domain/greeting'
-import { sortSessionsDesc } from '@/domain/sessions'
 import { todayIso } from '@/domain/dates'
 import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ActivityTiles from '@/components/stats/ActivityTiles.vue'
 import RoutineCard from '@/components/routines/RoutineCard.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
+import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
 import MascotGreeting from '@/components/home/MascotGreeting.vue'
 
 const RECENT_SESSION_COUNT = 3
@@ -19,18 +19,16 @@ const RECENT_SESSION_COUNT = 3
 const workout = useWorkoutStore()
 const launcher = useSessionLauncher()
 
-const drafts = computed(() => (workout.activeProfile ? sortSessionsDesc(listSessionDrafts(workout.activeProfile.id)) : []))
-const draftIds = computed(() => new Set(drafts.value.map((draft) => draft.id)))
-const finishedSessions = computed(() => workout.sessions.filter((session) => !draftIds.value.has(session.id)))
-const lastSessions = computed(() => finishedSessions.value.slice(0, RECENT_SESSION_COUNT))
+const { drafts, finished, hasDrafts } = useSessionDrafts()
+const lastSessions = computed(() => finished.value.slice(0, RECENT_SESSION_COUNT))
 const today = todayIso()
 const activity = computed(() => recentActivity(workout.sessions, today, RECENT_DAYS))
 const greeting = computed(() =>
   greetingFor({
     name: workout.activeProfile?.name ?? '',
     hour: new Date().getHours(),
-    daysSinceLastSession: daysSinceLastSession(finishedSessions.value, today),
-    hasSessionInProgress: drafts.value.length > 0,
+    daysSinceLastSession: daysSinceLastSession(finished.value, today),
+    hasSessionInProgress: hasDrafts.value,
   }),
 )
 </script>
@@ -39,10 +37,7 @@ const greeting = computed(() =>
   <div class="page">
     <MascotGreeting :title="greeting.title" :message="greeting.message" />
 
-    <section v-if="drafts.length > 0" class="stack">
-      <h2 class="section-title">Séance en cours</h2>
-      <SessionCard v-for="draft in drafts" :key="draft.id" :session="draft" in-progress />
-    </section>
+    <SessionsInProgress v-if="hasDrafts" :sessions="drafts" />
 
     <section class="stack">
       <div class="split">

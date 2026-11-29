@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useWorkoutStore } from '@/stores/workout'
 import { useSessionLauncher } from '@/composables/useSessionLauncher'
-import { listSessionDrafts } from '@/services/sessionDrafts'
+import { useSessionDrafts } from '@/composables/useSessionDrafts'
 import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
+import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
 
-const workout = useWorkoutStore()
 const launcher = useSessionLauncher()
+const { drafts, finished, hasDrafts } = useSessionDrafts()
 
-const draftIds = computed(
-  () => new Set(workout.activeProfile ? listSessionDrafts(workout.activeProfile.id).map((draft) => draft.id) : []),
-)
-const rows = computed(() => workout.sessions.map((session) => ({ session, inProgress: draftIds.value.has(session.id) })))
+const hasFinished = computed(() => finished.value.length > 0)
+const isEmpty = computed(() => !hasDrafts.value && !hasFinished.value)
+const showFinishedTitle = computed(() => hasDrafts.value && hasFinished.value)
 </script>
 
 <template>
@@ -26,7 +25,7 @@ const rows = computed(() => workout.sessions.map((session) => ({ session, inProg
     </PageHeader>
 
     <EmptyState
-      v-if="rows.length === 0"
+      v-if="isEmpty"
       icon="history"
       title="Aucune séance enregistrée"
       message="Démarre une séance depuis un parcours ou en séance libre."
@@ -34,6 +33,11 @@ const rows = computed(() => workout.sessions.map((session) => ({ session, inProg
       <AppButton :to="{ name: 'routines' }" variant="primary" icon="route">Mes parcours</AppButton>
     </EmptyState>
 
-    <SessionCard v-for="row in rows" :key="row.session.id" :session="row.session" :in-progress="row.inProgress" />
+    <SessionsInProgress v-if="hasDrafts" :sessions="drafts" />
+
+    <section v-if="hasFinished" class="stack">
+      <h2 v-if="showFinishedTitle" class="section-title">Séances terminées</h2>
+      <SessionCard v-for="session in finished" :key="session.id" :session="session" />
+    </section>
   </div>
 </template>

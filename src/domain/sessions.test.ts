@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
-import { addSet, completeAllEntries, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
+import { addSet, completeAllEntries, finishedSessions, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
 import { routineItemNote } from './routines'
 
@@ -49,6 +49,18 @@ const history: Session[] = [
     ],
   },
 ]
+
+describe('finishedSessions', () => {
+  const session = (id: string): Session => ({ id, date: '2026-11-29', routineId: null, title: id, notes: '', entries: [] })
+
+  it('retire des séances terminées celles qui sont en cours', () => {
+    expect(finishedSessions([session('a'), session('b'), session('c')], [session('b')]).map((item) => item.id)).toEqual(['a', 'c'])
+  })
+
+  it('garde tout quand aucune séance n’est en cours', () => {
+    expect(finishedSessions([session('a')], []).map((item) => item.id)).toEqual(['a'])
+  })
+})
 
 describe('createSessionFromRoutine', () => {
   const session = createSessionFromRoutine(routine, exercisesById, history, '2026-11-22')
