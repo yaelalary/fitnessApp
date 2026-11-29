@@ -12,7 +12,7 @@ import ActivityTiles from '@/components/stats/ActivityTiles.vue'
 import RoutineCard from '@/components/routines/RoutineCard.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
 import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
-import MascotGreeting from '@/components/home/MascotGreeting.vue'
+import MascotMessage from '@/components/mascot/MascotMessage.vue'
 
 const RECENT_SESSION_COUNT = 3
 
@@ -35,7 +35,7 @@ const greeting = computed(() =>
 
 <template>
   <div class="page">
-    <MascotGreeting :title="greeting.title" :message="greeting.message" />
+    <MascotMessage :title="greeting.title" :message="greeting.message" />
 
     <SessionsInProgress v-if="hasDrafts" :sessions="drafts" />
 

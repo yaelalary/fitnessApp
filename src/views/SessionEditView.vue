@@ -114,9 +114,10 @@ function addExercise(exercise: Exercise) {
 }
 
 async function save() {
+  const finishing = !saved.value
   await run(async () => {
     await editor.save()
-    await router.push({ name: 'sessions' })
+    await router.push(finishing ? { name: 'session-recap', params: { id: props.id } } : { name: 'sessions' })
   })
 }
 

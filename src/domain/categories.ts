@@ -19,6 +19,7 @@ export interface CategoryConfig {
   usesMachine: boolean
   usesSettings: boolean
   metrics: MetricId[]
+  recordMetrics: MetricId[]
   defaults: ExerciseTargets
 }
 
@@ -38,6 +39,7 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
     usesMachine: true,
     usesSettings: true,
     metrics: ['duration'],
+    recordMetrics: [],
     defaults: { sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 0 },
   },
   strength: {
@@ -55,6 +57,7 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
     usesMachine: true,
     usesSettings: false,
     metrics: ['maxWeight', 'estimatedOneRepMax', 'volume', 'totalReps', 'bestSetReps'],
+    recordMetrics: ['maxWeight'],
     defaults: { sets: 3, reps: 10, weightKg: 0, restSeconds: 90, durationMinutes: 0 },
   },
   cardio: {
@@ -72,6 +75,7 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
     usesMachine: true,
     usesSettings: true,
     metrics: ['duration', 'distance', 'speed'],
+    recordMetrics: ['distance', 'duration'],
     defaults: { sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 20 },
   },
   stretching: {
@@ -89,6 +93,7 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
     usesMachine: false,
     usesSettings: false,
     metrics: ['totalHold'],
+    recordMetrics: ['totalHold'],
     defaults: { sets: 2, reps: 30, weightKg: 0, restSeconds: 15, durationMinutes: 0 },
   },
 }

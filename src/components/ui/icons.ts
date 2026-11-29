@@ -11,6 +11,7 @@ export const ICON_PATHS = {
   edit: ['M4 20h4L19 9l-4-4L4 16v4z', 'M13 7l4 4'],
   timer: ['M12 8v5l3 2', 'M9 2h6', 'M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],
   play: ['M8 5v14l11-7z'],
+  trophy: ['M8 4h8v5a4 4 0 0 1-8 0z', 'M8 6H5a3 3 0 0 0 3 4', 'M16 6h3a3 3 0 0 1-3 4', 'M12 13v4', 'M8 20h8', 'M9 20l1-3h4l1 3'],
   stop: ['M7 7h10v10H7z'],
   home: ['M4 11l8-7 8 7', 'M6 9.5V20h12V9.5'],
   dumbbell: ['M3 9v6', 'M6 6v12', 'M18 6v12', 'M21 9v6', 'M6 12h12'],

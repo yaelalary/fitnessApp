@@ -87,7 +87,7 @@ function elementsOf(parts: MascotParts): MascotElements | null {
   return Object.values(elements).every(Boolean) ? (elements as MascotElements) : null
 }
 
-export function useMascotAnimation(parts: MascotParts, gesture: MascotGesture) {
+export function useMascotAnimation(parts: MascotParts, gesture: MascotGesture, options: { blinks: boolean }) {
   let media: gsap.MatchMedia | null = null
   let replay: (() => void) | null = null
 
@@ -108,13 +108,15 @@ export function useMascotAnimation(parts: MascotParts, gesture: MascotGesture) {
         .add(script.intro(elements), '-=0.2')
 
       gsap.to(elements.pose, { scaleY: 1.03, scaleX: 0.985, transformOrigin: '50% 100%', duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-      gsap.timeline({ repeat: -1, repeatDelay: BLINK_PAUSE_SECONDS, delay: 2.5 }).to(elements.eyes, {
-        scaleY: 0.1,
-        transformOrigin: '50% 50%',
-        duration: 0.08,
-        yoyo: true,
-        repeat: 1,
-      })
+      if (options.blinks) {
+        gsap.timeline({ repeat: -1, repeatDelay: BLINK_PAUSE_SECONDS, delay: 2.5 }).to(elements.eyes, {
+          scaleY: 0.1,
+          transformOrigin: '50% 50%',
+          duration: 0.08,
+          yoyo: true,
+          repeat: 1,
+        })
+      }
 
       replay = () => {
         idle?.pause()

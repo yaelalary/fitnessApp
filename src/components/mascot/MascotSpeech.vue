@@ -1,8 +1,16 @@
+<script lang="ts">
+export type MascotExpression = 'smile' | 'amazed' | 'happy'
+
+const EXPRESSIONS: Record<MascotExpression, { eyes: 'open' | 'closed'; mouth: 'smile' | 'open' }> = {
+  smile: { eyes: 'open', mouth: 'smile' },
+  amazed: { eyes: 'open', mouth: 'open' },
+  happy: { eyes: 'closed', mouth: 'smile' },
+}
+</script>
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useMascotAnimation, type MascotGesture } from '@/composables/useMascotAnimation'
-
-type MascotExpression = 'smile' | 'amazed'
 
 const props = withDefaults(defineProps<{ gesture?: MascotGesture; expression?: MascotExpression }>(), {
   gesture: 'wave',
@@ -17,11 +25,13 @@ const rightArm = ref<SVGGElement | null>(null)
 const leftArm = ref<SVGGElement | null>(null)
 const bubble = ref<HTMLElement | null>(null)
 
-const { play } = useMascotAnimation({ pose, body, eyes, rightArm, leftArm, bubble }, props.gesture)
+const face = computed(() => EXPRESSIONS[props.expression])
+const hasOpenEyes = computed(() => face.value.eyes === 'open')
+const hasOpenMouth = computed(() => face.value.mouth === 'open')
+
+const { play } = useMascotAnimation({ pose, body, eyes, rightArm, leftArm, bubble }, props.gesture, { blinks: hasOpenEyes.value })
 
 defineExpose({ play })
-
-const isAmazed = computed(() => props.expression === 'amazed')
 </script>
 
 <template>
@@ -40,14 +50,20 @@ const isAmazed = computed(() => props.expression === 'amazed')
             <path class="mascot__body" d="M31.4 112 A40 40 0 1 1 88.6 112 Z" />
             <path class="mascot__shine" d="M32 74 A30 30 0 0 1 46 54" />
             <g ref="eyes">
-              <ellipse class="mascot__eye" cx="48" cy="80" rx="4.5" ry="6" />
-              <ellipse class="mascot__eye" cx="72" cy="80" rx="4.5" ry="6" />
-              <circle class="mascot__glint" cx="49.5" cy="77.5" r="1.6" />
-              <circle class="mascot__glint" cx="73.5" cy="77.5" r="1.6" />
+              <template v-if="hasOpenEyes">
+                <ellipse class="mascot__eye" cx="48" cy="80" rx="4.5" ry="6" />
+                <ellipse class="mascot__eye" cx="72" cy="80" rx="4.5" ry="6" />
+                <circle class="mascot__glint" cx="49.5" cy="77.5" r="1.6" />
+                <circle class="mascot__glint" cx="73.5" cy="77.5" r="1.6" />
+              </template>
+              <template v-else>
+                <path class="mascot__eye-closed" d="M42.5 82 Q48 73 53.5 82" />
+                <path class="mascot__eye-closed" d="M66.5 82 Q72 73 77.5 82" />
+              </template>
             </g>
             <ellipse class="mascot__cheek" cx="38" cy="92" rx="5.5" ry="3" />
             <ellipse class="mascot__cheek" cx="82" cy="92" rx="5.5" ry="3" />
-            <ellipse v-if="isAmazed" class="mascot__mouth-open" cx="60" cy="97" rx="4.5" ry="6" />
+            <ellipse v-if="hasOpenMouth" class="mascot__mouth-open" cx="60" cy="97" rx="4.5" ry="6" />
             <path v-else class="mascot__mouth" d="M52 93 Q60 101 68 93" />
             <g ref="rightArm">
               <path class="mascot__limb" d="M98 84 L110 64" />
@@ -148,13 +164,15 @@ const isAmazed = computed(() => props.expression === 'amazed')
 }
 
 .mascot__mouth,
+.mascot__eye-closed,
 .mascot__limb {
   fill: none;
   stroke-width: 3.5;
   stroke-linecap: round;
 }
 
-.mascot__mouth {
+.mascot__mouth,
+.mascot__eye-closed {
   stroke: var(--color-on-accent);
 }
 
