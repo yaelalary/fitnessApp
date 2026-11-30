@@ -29,6 +29,7 @@ const repeat = ref(hasIdenticalSets(sets.value))
 const addLabel = computed(() => setNounTitle(props.config.setNoun))
 const countUnit = computed(() => props.config.setNoun.plural)
 const countLabel = computed(() => `le nombre de ${props.config.setNoun.plural}`)
+const repeatLabel = computed(() => `Appliquer aux autres ${props.config.setNoun.plural}`)
 const repeatedSet = computed(() => sets.value[0] ?? repeatSet(undefined, 1)[0])
 const rows = computed(() =>
   sets.value.map((set, index) => ({
@@ -73,12 +74,11 @@ function patchRepeated(patch: Partial<SetTarget>) {
         </template>
       </CheckableRow>
     </ol>
-    <div class="cluster repeat">
-      <CheckboxField label="Répéter" :model-value="repeat" @update:model-value="setRepeat" />
+    <div class="cluster">
+      <CheckboxField :label="repeatLabel" :model-value="repeat" @update:model-value="setRepeat" />
       <NumberStepper
         v-if="repeat"
         class="repeat__count"
-        compact
         :label="countLabel"
         :unit="countUnit"
         :min="1"
@@ -92,12 +92,7 @@ function patchRepeated(patch: Partial<SetTarget>) {
 </template>
 
 <style scoped>
-.repeat {
-  flex-wrap: nowrap;
-}
-
 .repeat__count {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 100%;
 }
 </style>

@@ -41,6 +41,8 @@
   --thumb-size-lg: 14rem;
   --mascot-size: 5.5rem;
   --image-ratio-wide: 3 / 2;
+  --scroll-fade-size: var(--space-7);
+  --mask-solid: black;
   --chart-height: 16rem;
   --field-min-width: 9.5rem;
   --compact-field-min-width: 4.5rem;
