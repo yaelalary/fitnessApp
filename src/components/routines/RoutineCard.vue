@@ -13,6 +13,7 @@ const exerciseNames = computed(() =>
     .filter((name): name is string => Boolean(name))
     .join(' · '),
 )
+const duplicateRoute = computed(() => ({ name: 'routine-new', query: { depuis: props.routine.id } }))
 const itemCount = computed(() => countLabel(props.routine.items.length, 'exercice'))
 </script>
 
@@ -23,7 +24,10 @@ const itemCount = computed(() => countLabel(props.routine.items.length, 'exercic
         <h2 class="section-title">{{ routine.name }}</h2>
         <p class="muted small">{{ itemCount }}</p>
       </div>
-      <AppButton :to="{ name: 'routine-edit', params: { id: routine.id } }" variant="ghost" icon="edit" icon-only label="Modifier le parcours" />
+      <div class="cluster">
+        <AppButton :to="duplicateRoute" variant="ghost" icon="copy" icon-only label="Dupliquer le parcours" />
+        <AppButton :to="{ name: 'routine-edit', params: { id: routine.id } }" variant="ghost" icon="edit" icon-only label="Modifier le parcours" />
+      </div>
     </div>
     <p v-if="exerciseNames" class="muted small">{{ exerciseNames }}</p>
     <AppButton variant="primary" icon="play" block @click="$emit('start')">Démarrer</AppButton>

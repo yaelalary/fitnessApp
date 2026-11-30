@@ -9,6 +9,15 @@ export function createRoutine(): Routine {
   return { id: createId(), name: '', notes: '', items: [] }
 }
 
+export function duplicateRoutine(source: Routine): Routine {
+  return {
+    ...source,
+    id: createId(),
+    name: `${source.name} (copie)`,
+    items: source.items.map((item) => ({ ...item, id: createId(), targets: { ...item.targets } })),
+  }
+}
+
 export function createRoutineItem(exercise: Exercise): RoutineItem {
   return { id: createId(), exerciseId: exercise.id, targets: { ...exercise.defaults }, notes: '' }
 }

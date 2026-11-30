@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session, SessionEntry } from './types'
 import { createExercise } from './exercises'
-import { addSessionExercisesToRoutine, exercisesMissingFromRoutine } from './routines'
+import { addSessionExercisesToRoutine, duplicateRoutine, exercisesMissingFromRoutine } from './routines'
 import { targetSets } from './setTargets'
 
 function exercise(id: string): Exercise {
@@ -77,5 +77,39 @@ describe('addSessionExercisesToRoutine', () => {
 
   it('ne change rien quand le parcours contient déjà tous les exercices', () => {
     expect(addSessionExercisesToRoutine(routine, session(entry('press'), entry('bike')), exercisesById).items).toEqual(routine.items)
+  })
+})
+
+describe('duplicateRoutine', () => {
+  const source: Routine = {
+    id: 'r1',
+    name: 'Haut du corps',
+    notes: 'Bien s’échauffer',
+    items: [
+      { id: 'i1', exerciseId: 'press', targets: exercise('press').defaults, notes: 'Siège cran 4' },
+      { id: 'i2', exerciseId: 'curl', targets: exercise('curl').defaults, notes: '' },
+    ],
+  }
+
+  it('keeps the exercises, targets and notes in the same order', () => {
+    const copy = duplicateRoutine(source)
+    expect(copy.notes).toBe(source.notes)
+    expect(copy.items.map(({ exerciseId, targets, notes }) => ({ exerciseId, targets, notes }))).toEqual(
+      source.items.map(({ exerciseId, targets, notes }) => ({ exerciseId, targets, notes })),
+    )
+  })
+
+  it('gives the copy and its items new ids and marks its name as a copy', () => {
+    const copy = duplicateRoutine(source)
+    expect(copy.id).not.toBe(source.id)
+    expect(copy.items.map((item) => item.id)).not.toContain('i1')
+    expect(copy.items.map((item) => item.id)).not.toContain('i2')
+    expect(copy.name).toBe('Haut du corps (copie)')
+  })
+
+  it('does not share targets with the source', () => {
+    const copy = duplicateRoutine(source)
+    copy.items[0]!.targets.sets = 99
+    expect(source.items[0]!.targets.sets).toBe(3)
   })
 })

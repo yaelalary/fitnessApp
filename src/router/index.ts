@@ -36,6 +36,7 @@ export const router = createRouter({
       path: '/parcours/nouveau',
       name: 'routine-new',
       component: () => import('@/views/RoutineEditView.vue'),
+      props: (route) => ({ sourceId: typeof route.query.depuis === 'string' ? route.query.depuis : undefined }),
       meta: { tab: 'routines', requiresProfile: true },
     },
     {

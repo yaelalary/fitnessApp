@@ -8,6 +8,7 @@ export const ICON_PATHS = {
   back: ['M15 6l-6 6 6 6'],
   forward: ['M9 6l6 6-6 6'],
   trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13'],
+  copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   edit: ['M4 20h4L19 9l-4-4L4 16v4z', 'M13 7l4 4'],
   timer: ['M12 8v5l3 2', 'M9 2h6', 'M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],
   play: ['M8 5v14l11-7z'],

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Exercise, Routine, RoutineItem } from '@/domain/types'
-import { createRoutine, createRoutineItem, validateRoutine, type RoutineField } from '@/domain/routines'
+import { createRoutine, createRoutineItem, duplicateRoutine, validateRoutine, type RoutineField } from '@/domain/routines'
 import { cloneData, findById, isSameData, moveItem, removeById } from '@/domain/collections'
 import { exerciseImageSrc } from '@/domain/images'
 import { hasSameTargets } from '@/domain/exerciseDefaults'
@@ -23,7 +23,7 @@ import RoutineItemRow from '@/components/routines/RoutineItemRow.vue'
 import SortableList from '@/components/ui/SortableList.vue'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog.vue'
 
-const props = defineProps<{ id?: string }>()
+const props = defineProps<{ id?: string; sourceId?: string }>()
 
 const router = useRouter()
 const workout = useWorkoutStore()
@@ -31,12 +31,18 @@ const { busy, error, run } = useAsyncAction()
 
 const existing = props.id === undefined ? null : (findById(workout.routines, props.id) ?? null)
 const notFound = props.id !== undefined && existing === null
-const draft = ref<Routine>(existing ? cloneData(existing) : createRoutine())
+const source = props.sourceId === undefined ? null : (findById(workout.routines, props.sourceId) ?? null)
+const draft = ref<Routine>(initialDraft())
 const baseline = cloneData(draft.value)
 const errors = ref<ValidationErrors<RoutineField>>({})
 const pickerOpen = ref(false)
 const confirm = useConfirm()
 const exerciseDefaults = useExerciseDefaultsUpdate()
+
+function initialDraft(): Routine {
+  if (existing) return cloneData(existing)
+  return source ? duplicateRoutine(source) : createRoutine()
+}
 
 const title = computed(() => (existing ? existing.name : 'Nouveau parcours'))
 const rows = computed(() =>
