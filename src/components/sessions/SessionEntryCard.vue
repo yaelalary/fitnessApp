@@ -11,6 +11,7 @@ import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import ApplyToExerciseButton, { type ExerciseUpdateProps } from '@/components/exercises/ApplyToExerciseButton.vue'
 import ExerciseSummary from '@/components/exercises/ExerciseSummary.vue'
+import RestField from '@/components/exercises/RestField.vue'
 import RestTimer from './RestTimer.vue'
 import IntervalsEditor from './IntervalsEditor.vue'
 import MovementDialog from '@/components/movements/MovementDialog.vue'
@@ -78,6 +79,7 @@ function patchSet(index: number, changes: Partial<SetLog>) {
           @remove="emit('update', removeSet(entry, setIndex))"
         />
       </ol>
+      <RestField v-if="config.usesRest" :model-value="entry.restSeconds" @update:model-value="patch({ restSeconds: $event })" />
       <div class="cluster">
         <AppButton size="sm" icon="plus" @click="emit('update', addSet(entry))">{{ addSetLabel }}</AppButton>
         <RestTimer
