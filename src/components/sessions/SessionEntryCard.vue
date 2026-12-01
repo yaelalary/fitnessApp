@@ -56,7 +56,7 @@ function patchSet(index: number, changes: Partial<SetLog>) {
 
 <template>
   <article :id="anchorId" class="card stack entry" :class="{ 'entry--complete': complete }">
-    <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable>
+    <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable>
       <DragHandle :item-label="exercise.name" @move="emit('move', $event)" />
     </ExerciseSummary>
     <p v-if="previousSummary" class="small muted">Dernière fois : {{ previousSummary }}</p>

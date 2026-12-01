@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Exercise, Session, SessionEntry } from '@/domain/types'
 import { cloneData, findById, moveItem, removeById, upsertById } from '@/domain/collections'
-import { completeAllEntries, createEntry, findLastEntry } from '@/domain/sessions'
+import { completeAllEntries, createEntry, findLastEntry, withCurrentExerciseNames } from '@/domain/sessions'
 import { clearSessionDraft, loadSessionDraft, saveSessionDraft } from '@/services/sessionDrafts'
 import { useWorkoutStore } from '@/stores/workout'
 import { useRestStore } from '@/stores/rest'
@@ -58,7 +58,7 @@ export function useSessionEditor(sessionId: string) {
 
   async function save() {
     if (!session.value) return
-    await workout.saveSession(session.value)
+    await workout.saveSession(withCurrentExerciseNames(session.value, workout.exercisesById))
     clearSessionDraft(profileId, sessionId)
     hasUnsavedChanges.value = false
     rest.stopForSession(sessionId)

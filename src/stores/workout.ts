@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Exercise, ExerciseTargets, FileChanges, ImageStore, Measure, Profile, Routine, Session, WorkoutSnapshot } from '@/domain/types'
 import { applyTargetsToExercise } from '@/domain/exerciseDefaults'
 import { findById, indexById, removeById, upsertById } from '@/domain/collections'
-import { sortExercises } from '@/domain/exercises'
+import { sortExercises, validateExerciseName, withSavedExercise } from '@/domain/exercises'
 import { addSessionExercisesToRoutine, removeExerciseFromRoutines } from '@/domain/routines'
 import { withoutFollowedExercise } from '@/domain/stats'
 import { sortSessionsDesc } from '@/domain/sessions'
@@ -94,8 +94,18 @@ export const useWorkoutStore = defineStore('workout', () => {
     const previous = findById(requireActiveProfile().exercises, exercise.id)
     const plan = planImageChange(previous?.image ?? null, imageInput, createId())
     const saved: Exercise = { ...exercise, name: exercise.name.trim(), image: plan.imageRef }
-    await updateActiveProfile((profile) => ({ ...profile, exercises: upsertById(profile.exercises, saved) }), plan.files)
+    await updateActiveProfile((profile) => withSavedExercise(profile, saved), plan.files)
     return saved
+  }
+
+  async function renameExercise(exerciseId: string, name: string) {
+    const invalid = validateExerciseName(name)
+    if (invalid) throw new Error(invalid)
+    await updateActiveProfile((profile) => {
+      const exercise = findById(profile.exercises, exerciseId)
+      if (!exercise) throw new Error('Cet exercice n’existe plus.')
+      return withSavedExercise(profile, { ...exercise, name: name.trim() })
+    })
   }
 
   async function updateExerciseDefaults(exerciseId: string, targets: ExerciseTargets) {
@@ -215,6 +225,7 @@ export const useWorkoutStore = defineStore('workout', () => {
     storageKind,
     load,
     saveExercise,
+    renameExercise,
     updateExerciseDefaults,
     saveMeasure,
     deleteMeasure,

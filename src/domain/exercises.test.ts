@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { changeExerciseCategory, createExercise, describeTargets, exerciseOptionGroups, filterExercises, validateExercise } from './exercises'
+import { changeExerciseCategory, createExercise, describeTargets, exerciseOptionGroups, filterExercises, validateExercise, validateExerciseName, withSavedExercise } from './exercises'
 import { moveItem, upsertById } from './collections'
 import { formatDuration, formatRest, joinMinutes, formatWeekRange, splitMinutes, startOfWeekIso } from './dates'
 import { validateRoutine, removeExerciseFromRoutines, createRoutine } from './routines'
 import { hasErrors } from './validation'
+import { createProfile } from './profiles'
+import { createEmptySession, createEntry, withCurrentExerciseNames } from './sessions'
 
 describe('validateExercise', () => {
   it('exige un nom et des séries pour la musculation', () => {
@@ -132,5 +134,28 @@ describe('durées en minutes et secondes', () => {
     expect(formatDuration(0)).toBe('')
     expect(describeTargets({ sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 0.5 }, 'warmup')).toBe('30 s')
     expect(describeTargets({ sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 0 }, 'warmup')).toBe('Durée libre')
+  })
+})
+
+describe('renommage d’un exercice', () => {
+  const press = { ...createExercise('strength'), id: 'press', name: 'Presse' }
+  const curl = { ...createExercise('strength'), id: 'curl', name: 'Curl' }
+  const session = { ...createEmptySession('2026-11-01'), entries: [createEntry(press, press.defaults, null), createEntry(curl, curl.defaults, null)] }
+  const profile = { ...createProfile('Alex'), exercises: [press, curl], sessions: [session] }
+
+  it('refuse un nom vide', () => {
+    expect(validateExerciseName('   ')).toBeDefined()
+    expect(validateExerciseName('Presse à cuisses')).toBeUndefined()
+  })
+
+  it('renomme l’exercice et son nom dans les séances, sans toucher aux autres', () => {
+    const renamed = withSavedExercise(profile, { ...press, name: 'Presse à cuisses' })
+    expect(renamed.exercises.find((item) => item.id === 'press')?.name).toBe('Presse à cuisses')
+    expect(renamed.sessions[0]!.entries.map((entry) => entry.exerciseName)).toEqual(['Presse à cuisses', 'Curl'])
+  })
+
+  it('garde le nom enregistré d’un exercice supprimé', () => {
+    const refreshed = withCurrentExerciseNames(session, new Map([[curl.id, { ...curl, name: 'Curl haltères' }]]))
+    expect(refreshed.entries.map((entry) => entry.exerciseName)).toEqual(['Presse', 'Curl haltères'])
   })
 })

@@ -65,6 +65,16 @@ export function createEntry(exercise: Exercise, targets: ExerciseTargets, previo
   }
 }
 
+export function withCurrentExerciseNames(session: Session, exercisesById: ReadonlyMap<string, Exercise>): Session {
+  return {
+    ...session,
+    entries: session.entries.map((entry) => {
+      const name = exercisesById.get(entry.exerciseId)?.name
+      return name === undefined || name === entry.exerciseName ? entry : { ...entry, exerciseName: name }
+    }),
+  }
+}
+
 export function createEmptySession(date: string = todayIso()): Session {
   return { id: createId(), date, routineId: null, title: 'Séance libre', notes: '', entries: [] }
 }

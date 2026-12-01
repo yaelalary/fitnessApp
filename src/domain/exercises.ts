@@ -1,4 +1,4 @@
-import type { BrandId, CategoryId, Exercise, ExerciseTargets, SetTarget } from './types'
+import type { BrandId, CategoryId, Exercise, ExerciseTargets, Profile, SetTarget } from './types'
 import { CATEGORIES, CATEGORY_ORDER, categoryOf, formatReps, type CategoryConfig } from './categories'
 import { hasIdenticalSets, targetSets } from './setTargets'
 import { BRANDS, findMachine, type CatalogEntry } from './machines'
@@ -10,6 +10,8 @@ import { countLabel, formatNumber } from './numbers'
 import { applySettings, targetIntervals, withTargetIntervals } from './intervals'
 import type { CardioSettingId } from './cardioSettings'
 import { nonNegative, requiredText, type ValidationErrors } from './validation'
+import { upsertById } from './collections'
+import { withCurrentExerciseNames } from './sessions'
 
 export type ExerciseField = 'name' | 'sets' | 'reps' | 'weightKg' | 'restSeconds' | 'durationMinutes'
 
@@ -47,10 +49,20 @@ export function selectCatalogMachine(exercise: Exercise, entry: CatalogEntry): E
   return { ...exercise, brand: entry.brand, machine: entry.name }
 }
 
+export function validateExerciseName(name: string): string | undefined {
+  return requiredText(name, "Donne un nom à l'exercice.")
+}
+
+export function withSavedExercise(profile: Profile, exercise: Exercise): Profile {
+  const exercises = upsertById(profile.exercises, exercise)
+  const exercisesById = new Map(exercises.map((item) => [item.id, item]))
+  return { ...profile, exercises, sessions: profile.sessions.map((session) => withCurrentExerciseNames(session, exercisesById)) }
+}
+
 export function validateExercise(exercise: Exercise): ValidationErrors<ExerciseField> {
   const config = categoryOf(exercise.category)
   const errors: ValidationErrors<ExerciseField> = {
-    name: requiredText(exercise.name, "Donne un nom à l'exercice."),
+    name: validateExerciseName(exercise.name),
   }
   if (config.tracking === 'sets') {
     const sets = targetSets(exercise.defaults)
