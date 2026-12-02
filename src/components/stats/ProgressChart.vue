@@ -27,7 +27,7 @@ const data = computed<ChartData<'line'>>(() => ({
       pointRadius: 5,
       pointHoverRadius: 7,
       pointHitRadius: 16,
-      tension: 0.25,
+      tension: 0,
     },
   ],
 }))
