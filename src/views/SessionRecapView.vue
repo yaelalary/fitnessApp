@@ -6,6 +6,7 @@ import { recapMessage, sessionRecords } from '@/domain/recap'
 import { factTotals, funFacts } from '@/domain/funFacts'
 import { useWorkoutStore } from '@/stores/workout'
 import AppButton from '@/components/ui/AppButton.vue'
+import ConfettiBurst from '@/components/ui/ConfettiBurst.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import MascotMessage from '@/components/mascot/MascotMessage.vue'
 import FunFacts from '@/components/stats/FunFacts.vue'
@@ -32,6 +33,7 @@ const message = computed(() => recapMessage({ name: workout.activeProfile?.name 
     </EmptyState>
 
     <template v-else>
+      <ConfettiBurst />
       <MascotMessage :title="message.title" :message="message.message" gesture="cheer" expression="happy" />
 
       <section class="stack">
