@@ -5,6 +5,7 @@ import NoteField from '@/components/ui/NoteField.vue'
 import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import ApplyToExerciseButton, { type ExerciseUpdateProps } from '@/components/exercises/ApplyToExerciseButton.vue'
+import ExerciseNoteField from '@/components/exercises/ExerciseNoteField.vue'
 import ExerciseSummary from '@/components/exercises/ExerciseSummary.vue'
 import TargetsEditor from '@/components/exercises/TargetsEditor.vue'
 
@@ -26,9 +27,11 @@ defineEmits<{
       <DragHandle :item-label="exercise.name" @move="$emit('move', $event)" />
     </ExerciseSummary>
     <TargetsEditor :targets="item.targets" :category="exercise.category" :settings="exercise.settings" @update:targets="$emit('update:targets', $event)" />
+    <ExerciseNoteField :exercise="exercise" />
     <NoteField
       :model-value="item.notes"
-      placeholder="Une consigne pour cet exercice…"
+      label="Notes de séance"
+      placeholder="Reprises à chaque séance de ce parcours…"
       @update:model-value="$emit('update:notes', $event)"
     />
     <ErrorMessage v-if="exerciseUpdate.error" :message="exerciseUpdate.error" />

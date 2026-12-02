@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import type { Exercise, SessionEntry } from '@/domain/types'
 import { hasSameTargets, targetsFromEntry } from '@/domain/exerciseDefaults'
 import { exerciseFromEntry, hasPendingEntries } from '@/domain/sessions'
-import { exercisesMissingFromRoutine, routineItemNote } from '@/domain/routines'
+import { exercisesMissingFromRoutine } from '@/domain/routines'
 import { findById } from '@/domain/collections'
 import { exerciseImageSrc } from '@/domain/images'
 import { formatLongDate } from '@/domain/dates'
@@ -75,7 +75,6 @@ const rows = computed(() =>
       exercise,
       imageSrc: exerciseImageSrc(exercise, workout.images),
       previous: editor.previousEntryFor(entry.exerciseId),
-      routineNote: routineItemNote(routine.value, entry.exerciseId),
       exerciseUpdate: exerciseUpdateFor(entry),
     }
   }),
@@ -183,7 +182,6 @@ async function remove() {
             :exercise="row.exercise"
             :image-src="row.imageSrc"
             :previous="row.previous"
-            :routine-note="row.routineNote"
             :exercise-update="row.exerciseUpdate"
             @update="editor.updateEntry"
             @move="moveBy(row, $event)"

@@ -29,10 +29,6 @@ export function validateRoutine(routine: Routine): ValidationErrors<RoutineField
   }
 }
 
-export function routineItemNote(routine: Routine | null, exerciseId: string): string {
-  return routine?.items.find((item) => item.exerciseId === exerciseId)?.notes.trim() ?? ''
-}
-
 export function removeExerciseFromRoutines(routines: readonly Routine[], exerciseId: string): Routine[] {
   return routines.map((routine) => ({
     ...routine,

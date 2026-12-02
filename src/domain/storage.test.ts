@@ -122,6 +122,33 @@ describe('normalizeProfile', () => {
     expect(profile?.routines[0].items.map((item) => item.notes)).toEqual(['Pieds hauts', ''])
   })
 
+  it('reprend la dernière note écrite en séance comme note de l’exercice', () => {
+    const profile = normalizeProfile({
+      id: 'p',
+      name: 'Alex',
+      exercises: [
+        { id: 'press', name: 'Presse' },
+        { id: 'curl', name: 'Curl', notes: 'Coudes serrés' },
+        { id: 'row', name: 'Rowing', notes: 'Dos droit' },
+      ],
+      sessions: [
+        { id: 's2', date: '2026-11-25', entries: [{ id: 'a', exerciseId: 'press', notes: ' Siège cran 5 ' }, { id: 'b', exerciseId: 'row', notes: 'Dos droit' }] },
+        { id: 's1', date: '2026-11-20', entries: [{ id: 'c', exerciseId: 'press', notes: 'Siège cran 4' }, { id: 'd', exerciseId: 'curl', notes: 'Barre EZ' }] },
+        { id: 's3', date: '2026-11-28', entries: [{ id: 'e', exerciseId: 'press', notes: '' }] },
+      ],
+    })
+    expect(profile?.exercises.map((exercise) => exercise.notes)).toEqual(['Siège cran 5', 'Coudes serrés\nBarre EZ', 'Dos droit'])
+  })
+
+  it('ne recopie pas les anciennes notes de séance comme notes de séance', () => {
+    const profile = normalizeProfile({
+      id: 'p',
+      name: 'Alex',
+      sessions: [{ id: 's', date: '2026-11-20', entries: [{ id: 'a', exerciseId: 'x', notes: 'Ancienne' }, { id: 'b', exerciseId: 'y', sessionNote: 'Fatigué' }] }],
+    })
+    expect(profile?.sessions[0].entries.map((entry) => entry.sessionNote)).toEqual(['', 'Fatigué'])
+  })
+
   it('rejette un profil sans identifiant', () => {
     expect(normalizeProfile({ name: 'x' })).toBeNull()
   })

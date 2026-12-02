@@ -10,6 +10,7 @@ import NoteField from '@/components/ui/NoteField.vue'
 import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import ApplyToExerciseButton, { type ExerciseUpdateProps } from '@/components/exercises/ApplyToExerciseButton.vue'
+import ExerciseNoteField from '@/components/exercises/ExerciseNoteField.vue'
 import ExerciseSummary from '@/components/exercises/ExerciseSummary.vue'
 import RestField from '@/components/exercises/RestField.vue'
 import RestTimer from './RestTimer.vue'
@@ -26,7 +27,6 @@ const props = defineProps<{
   exercise: Exercise
   imageSrc: string | null
   previous: SessionEntry | null
-  routineNote?: string
   exerciseUpdate?: ExerciseUpdateProps | null
 }>()
 
@@ -44,7 +44,6 @@ const movement = computed(() => resolveMovement(movements.value, props.exercise)
 onMounted(() => {
   void ensureLoaded()
 })
-const instructions = computed(() => [props.exercise.notes.trim(), props.routineNote ?? ''].filter((note) => note !== ''))
 
 function patch(changes: Partial<SessionEntry>) {
   emit('update', { ...props.entry, ...changes })
@@ -61,7 +60,6 @@ function patchSet(index: number, changes: Partial<SetLog>) {
       <DragHandle :item-label="exercise.name" @move="emit('move', $event)" />
     </ExerciseSummary>
     <p v-if="previousSummary" class="small muted">Dernière fois : {{ previousSummary }}</p>
-    <p v-for="note in instructions" :key="note" class="small notes">{{ note }}</p>
     <div v-if="movement">
       <AppButton size="sm" variant="ghost" icon="play" @click="demoOpen = true">Voir le mouvement</AppButton>
       <MovementDialog :open="demoOpen" :movement="movement" :title="exercise.name" @close="demoOpen = false" />
@@ -94,7 +92,13 @@ function patchSet(index: number, changes: Partial<SetLog>) {
 
     <IntervalsEditor v-else :entry="entry" :config="config" @update="emit('update', $event)" />
 
-    <NoteField :model-value="entry.notes" @update:model-value="patch({ notes: $event })" />
+    <ExerciseNoteField :exercise="exercise" />
+    <NoteField
+      :model-value="entry.sessionNote"
+      label="Notes de séance"
+      placeholder="Pour cette séance seulement…"
+      @update:model-value="patch({ sessionNote: $event })"
+    />
 
     <ErrorMessage v-if="exerciseUpdate?.error" :message="exerciseUpdate.error" />
     <RemoveItemButton @remove="emit('remove')">
@@ -116,12 +120,5 @@ function patchSet(index: number, changes: Partial<SetLog>) {
 
 .entry--complete {
   border-color: var(--color-success);
-}
-
-.notes {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
-  white-space: pre-line;
 }
 </style>

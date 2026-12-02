@@ -48,7 +48,12 @@ function intervalsFor(exercise: Exercise, targets: ExerciseTargets, previous: Se
   return startingIntervals(exercise, previous?.intervals ?? [], targets)
 }
 
-export function createEntry(exercise: Exercise, targets: ExerciseTargets, previous: SessionEntry | null): SessionEntry {
+export function createEntry(
+  exercise: Exercise,
+  targets: ExerciseTargets,
+  previous: SessionEntry | null,
+  sessionNote = '',
+): SessionEntry {
   const hasPreviousSets = previous !== null && previous.sets.length > 0
   const intervals = intervalsFor(exercise, targets, previous)
   return {
@@ -61,7 +66,7 @@ export function createEntry(exercise: Exercise, targets: ExerciseTargets, previo
     intervals,
     durationMinutes: intervals.length > 0 ? totalDuration(intervals) : targets.durationMinutes,
     distanceKm: previous?.distanceKm ?? 0,
-    notes: '',
+    sessionNote: sessionNote.trim(),
   }
 }
 
@@ -88,7 +93,7 @@ export function createSessionFromRoutine(
   const entries = routine.items.flatMap((item) => {
     const exercise = exercisesById.get(item.exerciseId)
     if (!exercise) return []
-    return [createEntry(exercise, item.targets, findLastEntry(history, exercise.id))]
+    return [createEntry(exercise, item.targets, findLastEntry(history, exercise.id), item.notes)]
   })
   return { id: createId(), date, routineId: routine.id, title: routine.name, notes: '', entries }
 }

@@ -24,7 +24,7 @@ function entry(exerciseId: string, weightKg = 20): SessionEntry {
     intervals: [],
     durationMinutes: 0,
     distanceKm: 0,
-    notes: '',
+    sessionNote: '',
   }
 }
 

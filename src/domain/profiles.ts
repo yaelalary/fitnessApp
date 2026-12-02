@@ -113,7 +113,7 @@ function normalizeEntry(value: unknown): SessionEntry {
     intervals,
     durationMinutes: intervals.length > 0 ? totalDuration(intervals) : toSafeNumber(raw.durationMinutes),
     distanceKm: toSafeNumber(raw.distanceKm),
-    notes: asString(raw.notes),
+    sessionNote: asString(raw.sessionNote),
   }
 }
 
@@ -146,13 +146,36 @@ function normalizeMeasure(value: unknown): Measure {
   }
 }
 
+function latestLegacyEntryNotes(rawSessions: unknown[]): Map<string, string> {
+  const latest = new Map<string, string>()
+  const sessions = rawSessions.map(asRecord).sort((a, b) => asString(a.date).localeCompare(asString(b.date)))
+  for (const session of sessions) {
+    for (const entry of asArray(session.entries).map(asRecord)) {
+      const note = asString(entry.notes).trim()
+      if (note !== '') latest.set(asString(entry.exerciseId), note)
+    }
+  }
+  return latest
+}
+
+export function withLegacyEntryNotes(exercises: Exercise[], rawSessions: unknown[]): Exercise[] {
+  const legacy = latestLegacyEntryNotes(rawSessions)
+  return exercises.map((exercise) => {
+    const note = legacy.get(exercise.id)
+    if (!note || exercise.notes.includes(note)) return exercise
+    const notes = exercise.notes.trim() === '' ? note : `${exercise.notes.trim()}
+${note}`
+    return { ...exercise, notes }
+  })
+}
+
 export function normalizeProfile(value: unknown): Profile | null {
   const raw = asRecord(value)
   if (typeof raw.id !== 'string' || typeof raw.name !== 'string') return null
   return {
     id: raw.id,
     name: raw.name,
-    exercises: asArray(raw.exercises).map(normalizeExercise),
+    exercises: withLegacyEntryNotes(asArray(raw.exercises).map(normalizeExercise), asArray(raw.sessions)),
     routines: asArray(raw.routines).map(normalizeRoutine),
     sessions: asArray(raw.sessions).map(normalizeSession).filter((session) => session.date !== ''),
     measures: asArray(raw.measures).map(normalizeMeasure).filter((measure) => measure.name !== ''),

@@ -71,7 +71,7 @@ export interface SessionEntry {
   intervals: Interval[]
   durationMinutes: number
   distanceKm: number
-  notes: string
+  sessionNote: string
 }
 
 export interface Session {

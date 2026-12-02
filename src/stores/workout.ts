@@ -98,14 +98,22 @@ export const useWorkoutStore = defineStore('workout', () => {
     return saved
   }
 
-  async function renameExercise(exerciseId: string, name: string) {
-    const invalid = validateExerciseName(name)
-    if (invalid) throw new Error(invalid)
+  async function patchExercise(exerciseId: string, changes: Partial<Exercise>) {
     await updateActiveProfile((profile) => {
       const exercise = findById(profile.exercises, exerciseId)
       if (!exercise) throw new Error('Cet exercice n’existe plus.')
-      return withSavedExercise(profile, { ...exercise, name: name.trim() })
+      return withSavedExercise(profile, { ...exercise, ...changes })
     })
+  }
+
+  async function renameExercise(exerciseId: string, name: string) {
+    const invalid = validateExerciseName(name)
+    if (invalid) throw new Error(invalid)
+    await patchExercise(exerciseId, { name: name.trim() })
+  }
+
+  async function updateExerciseNotes(exerciseId: string, notes: string) {
+    await patchExercise(exerciseId, { notes: notes.trim() })
   }
 
   async function updateExerciseDefaults(exerciseId: string, targets: ExerciseTargets) {
@@ -226,6 +234,7 @@ export const useWorkoutStore = defineStore('workout', () => {
     load,
     saveExercise,
     renameExercise,
+    updateExerciseNotes,
     updateExerciseDefaults,
     saveMeasure,
     deleteMeasure,

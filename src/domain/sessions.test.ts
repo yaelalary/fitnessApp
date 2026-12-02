@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
 import { addSet, completeAllEntries, finishedSessions, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
-import { routineItemNote } from './routines'
 
 function exercise(id: string, overrides: Partial<Exercise> = {}): Exercise {
   return { ...createExercise('strength'), id, name: id, ...overrides }
@@ -44,7 +43,7 @@ const history: Session[] = [
         intervals: [],
         durationMinutes: 0,
         distanceKm: 0,
-        notes: '',
+        sessionNote: 'Fatigué',
       },
     ],
   },
@@ -80,6 +79,10 @@ describe('createSessionFromRoutine', () => {
       { reps: 8, weightKg: 45, done: false },
     ])
     expect(pressEntry.restSeconds).toBe(120)
+  })
+
+  it('pré-remplit la note de séance avec celle du parcours, sans reprendre celle de la dernière séance', () => {
+    expect(session.entries.map((entry) => entry.sessionNote)).toEqual(['', 'Siège cran 4'])
   })
 
   it('utilise la durée cible pour le cardio sans historique', () => {
@@ -203,14 +206,5 @@ describe('summarizeSession', () => {
     const stretch = { ...base, id: 's', category: 'stretching' as const, sets: [{ reps: 30, weightKg: 0, done: true }] }
     const session: Session = { ...history[0], entries: [base, stretch] }
     expect(describeSessionSummary(summarizeSession(session))).toBe('2 exercices · 2 séries · 760 kg soulevés')
-  })
-})
-
-describe('routineItemNote', () => {
-  it('retrouve la consigne du parcours pour un exercice', () => {
-    expect(routineItemNote(routine, 'press')).toBe('Siège cran 4')
-    expect(routineItemNote(routine, 'bike')).toBe('')
-    expect(routineItemNote(routine, 'inconnu')).toBe('')
-    expect(routineItemNote(null, 'press')).toBe('')
   })
 })
