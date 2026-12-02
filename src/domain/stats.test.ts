@@ -70,15 +70,15 @@ describe('metrics', () => {
 })
 
 describe('buildProgression', () => {
-  it('trie par date et fusionne les entrées d’une même séance', () => {
+  it('trie par date, fusionne les entrées d’une même séance et pointe vers la première', () => {
     const sessions = [
-      session('b', '2026-03-10', [entry({ sets: [set(10, 50)] })]),
-      session('a', '2026-03-01', [entry({ sets: [set(10, 40)] }), entry({ sets: [set(5, 45)] })]),
+      session('b', '2026-03-10', [entry({ id: 'b1', sets: [set(10, 50)] })]),
+      session('a', '2026-03-01', [entry({ id: 'a0', exerciseId: 'other' }), entry({ id: 'a1', sets: [set(10, 40)] }), entry({ id: 'a2', sets: [set(5, 45)] })]),
       session('c', '2026-03-05', [entry({ exerciseId: 'other', sets: [set(10, 99)] })]),
     ]
     expect(buildProgression(sessions, 'press', 'maxWeight')).toEqual([
-      { id: 'a', date: '2026-03-01', value: 45 },
-      { id: 'b', date: '2026-03-10', value: 50 },
+      { id: 'a', date: '2026-03-01', value: 45, source: { sessionId: 'a', entryId: 'a1' } },
+      { id: 'b', date: '2026-03-10', value: 50, source: { sessionId: 'b', entryId: 'b1' } },
     ])
   })
 })

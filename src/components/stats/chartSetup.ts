@@ -58,3 +58,15 @@ export function baseChartOptions(tokens: ChartTokens, formatValue: (value: numbe
     },
   }
 }
+
+export interface BubblePlacement {
+  horizontal: 'start' | 'center' | 'end'
+  vertical: 'above' | 'below'
+}
+
+const EDGE_RATIO = 0.25
+
+export function bubblePlacement(x: number, y: number, width: number, height: number): BubblePlacement {
+  const horizontal = x < width * EDGE_RATIO ? 'start' : x > width * (1 - EDGE_RATIO) ? 'end' : 'center'
+  return { horizontal, vertical: y < height / 2 ? 'below' : 'above' }
+}

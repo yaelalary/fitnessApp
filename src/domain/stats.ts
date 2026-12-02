@@ -4,10 +4,16 @@ import { entryToSample, mergeSamples, summarizeSession } from './sessions'
 import { addDaysIso, daysBetween, startOfWeekIso } from './dates'
 import { percentChange } from './numbers'
 
+export interface SessionEntrySource {
+  sessionId: string
+  entryId: string
+}
+
 export interface ProgressPoint {
   id: string
   date: string
   value: number
+  source?: SessionEntrySource
 }
 
 export function buildProgression(sessions: readonly Session[], exerciseId: string, metricId: MetricId): ProgressPoint[] {
@@ -18,7 +24,8 @@ export function buildProgression(sessions: readonly Session[], exerciseId: strin
       const entries = session.entries.filter((entry) => entry.exerciseId === exerciseId)
       if (entries.length === 0) return []
       const value = metric.compute(mergeSamples(entries.map(entryToSample)))
-      return value === null ? [] : [{ id: session.id, date: session.date, value }]
+      const source = { sessionId: session.id, entryId: entries[0].id }
+      return value === null ? [] : [{ id: session.id, date: session.date, value, source }]
     })
 }
 
