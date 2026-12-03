@@ -22,7 +22,7 @@ defineEmits<{
 
 <template>
   <article class="card stack">
-    <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable>
+    <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable hide-equipment>
       <span class="numeric step">{{ index + 1 }}</span>
       <DragHandle :item-label="exercise.name" @move="$emit('move', $event)" />
     </ExerciseSummary>

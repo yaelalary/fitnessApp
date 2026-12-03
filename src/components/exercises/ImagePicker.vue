@@ -19,7 +19,6 @@ const { busy, error, run } = useAsyncAction()
 
 const previewSrc = computed(() => previewImageSrc(props.modelValue, props.currentSrc, props.fallbackSrc))
 const showsOwnImage = computed(() => previewSrc.value !== null && previewSrc.value !== props.fallbackSrc)
-const showsCatalogImage = computed(() => previewSrc.value !== null && !showsOwnImage.value)
 
 const urlError = computed(() =>
   urlDraft.value.trim() !== '' && !isValidImageUrl(urlDraft.value.trim()) ? 'Ce lien ne ressemble pas à une adresse web.' : '',
@@ -45,7 +44,6 @@ function applyUrl() {
 <template>
   <div class="stack">
     <ZoomableThumb :src="previewSrc" :alt="alt" size="lg" />
-    <p v-if="showsCatalogImage" class="muted small">Photo officielle de la machine. Tu peux la remplacer par la tienne.</p>
     <input ref="fileInput" type="file" accept="image/*" capture="environment" @change="onFileSelected" />
     <div class="cluster">
       <AppButton size="sm" icon="camera" :loading="busy" @click="fileInput?.click()">Photo</AppButton>

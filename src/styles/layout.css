@@ -77,6 +77,10 @@
   font-weight: var(--weight-bold);
 }
 
+section:not(:first-child):has(.section-title) {
+  margin-top: var(--space-6);
+}
+
 .eyebrow {
   color: var(--color-text-muted);
   font-size: var(--text-sm);

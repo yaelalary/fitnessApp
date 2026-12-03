@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="Slide extends { key: string; label: string }">
+<script setup lang="ts" generic="Slide extends { key: string }">
 import { computed, ref } from 'vue'
 import AppButton from './AppButton.vue'
 
@@ -13,8 +13,6 @@ const lastIndex = computed(() => props.slides.length - 1)
 const hasSeveral = computed(() => props.slides.length > 1)
 const isFirst = computed(() => current.value === 0)
 const isLast = computed(() => current.value >= lastIndex.value)
-const currentLabel = computed(() => props.slides[current.value]?.label ?? '')
-const position = computed(() => `${current.value + 1} / ${props.slides.length}`)
 
 function clampIndex(index: number): number {
   return Math.min(Math.max(index, 0), lastIndex.value)
@@ -35,7 +33,7 @@ function goTo(index: number) {
 }
 
 function slideLabel(index: number): string {
-  return `${props.slides[index]?.label} (${index + 1} sur ${props.slides.length})`
+  return `${index + 1} sur ${props.slides.length}`
 }
 </script>
 
@@ -75,19 +73,15 @@ function slideLabel(index: number): string {
         />
       </template>
     </div>
-    <div class="carousel__footer">
-      <p class="carousel__caption" aria-live="polite">
-        {{ currentLabel }}
-        <span v-if="hasSeveral" class="muted small">{{ position }}</span>
-      </p>
-      <div v-if="hasSeveral" class="carousel__dots">
+    <div v-if="hasSeveral" class="carousel__footer">
+      <div class="carousel__dots">
         <button
           v-for="(slide, index) in slides"
           :key="slide.key"
           type="button"
           class="carousel__dot"
           :class="{ 'carousel__dot--active': index === current }"
-          :aria-label="`Voir : ${slide.label}`"
+          :aria-label="`Voir l’image ${slideLabel(index)}`"
           :aria-current="index === current || undefined"
           @click="goTo(index)"
         />
@@ -146,16 +140,7 @@ function slideLabel(index: number): string {
 
 .carousel__footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.carousel__caption {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-weight: var(--weight-medium);
+  justify-content: center;
 }
 
 .carousel__dots {

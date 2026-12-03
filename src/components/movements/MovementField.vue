@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { movementOrigin, movementSearchQuery, NO_MOVEMENT, resolveMovement, type MovementSubject } from '@/domain/movements'
+import { movementOrigin, movementSearchQuery, resolveMovement, type MovementSubject } from '@/domain/movements'
 import { useMovementCatalog } from '@/composables/useMovementCatalog'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
@@ -32,10 +32,10 @@ const message = computed(() => {
 })
 const searchQuery = computed(() => movementSearchQuery(subject.value))
 const initialQuery = computed(() => movement.value?.name ?? searchQuery.value)
-const pickLabel = computed(() => (movement.value ? 'Changer' : 'Choisir une démonstration'))
-const canRemove = computed(() => movement.value !== null)
+const canPick = computed(() => movement.value === null)
 const selectedId = computed(() => movement.value?.id ?? null)
 const canRestoreAutomatic = computed(() => origin.value !== 'automatic')
+const hasActions = computed(() => canPick.value || canRestoreAutomatic.value)
 
 onMounted(() => {
   void ensureLoaded()
@@ -60,9 +60,8 @@ function pick(id: string) {
       <MovementDemo v-if="movement" :movement="movement" />
       <p v-if="message" class="muted small">{{ message }}</p>
     </template>
-    <div class="cluster">
-      <AppButton size="sm" icon="image" @click="openPicker">{{ pickLabel }}</AppButton>
-      <AppButton v-if="canRemove" size="sm" variant="ghost" icon="close" @click="movementId = NO_MOVEMENT">Retirer</AppButton>
+    <div v-if="hasActions" class="cluster">
+      <AppButton v-if="canPick" size="sm" icon="image" @click="openPicker">Choisir une démonstration</AppButton>
       <AppButton v-if="canRestoreAutomatic" size="sm" variant="ghost" icon="refresh" @click="movementId = null">
         Trouver automatiquement
       </AppButton>

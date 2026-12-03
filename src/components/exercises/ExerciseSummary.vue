@@ -9,8 +9,15 @@ import ExerciseThumb from './ExerciseThumb.vue'
 import ZoomableThumb from './ZoomableThumb.vue'
 
 const props = withDefaults(
-  defineProps<{ exercise: Exercise; imageSrc: string | null; detail?: string; zoomable?: boolean; renamable?: boolean }>(),
-  { detail: '', zoomable: false, renamable: false },
+  defineProps<{
+    exercise: Exercise
+    imageSrc: string | null
+    detail?: string
+    zoomable?: boolean
+    renamable?: boolean
+    hideEquipment?: boolean
+  }>(),
+  { detail: '', zoomable: false, renamable: false, hideEquipment: false },
 )
 
 defineSlots<{ default?(): unknown }>()
@@ -18,7 +25,7 @@ defineSlots<{ default?(): unknown }>()
 const editingName = ref(false)
 const renameLabel = computed(() => `Renommer ${props.exercise.name}`)
 
-const equipment = computed(() => describeEquipment(props.exercise))
+const equipment = computed(() => (props.hideEquipment ? '' : describeEquipment(props.exercise)))
 const photoAlt = computed(() => props.exercise.machine || props.exercise.name)
 </script>
 

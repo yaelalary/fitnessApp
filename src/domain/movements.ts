@@ -12,7 +12,6 @@ export interface Movement {
 }
 
 export const MOVEMENT_IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'
-export const MOVEMENT_SOURCE_URL = 'https://github.com/yuhonas/free-exercise-db'
 
 export const MOVEMENT_EQUIPMENT: Record<string, string> = {
   barbell: 'Barre',
