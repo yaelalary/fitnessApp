@@ -16,6 +16,7 @@ import RefillAlert from '@/components/tools/RefillAlert.vue'
 import { useRefillStore } from '@/stores/refill'
 import { useRestStore } from '@/stores/rest'
 import RestBanner from '@/components/sessions/RestBanner.vue'
+import TourHost from '@/components/tour/TourHost.vue'
 
 type Gate = 'loading' | 'error' | 'choose-profile' | 'content'
 
@@ -91,6 +92,7 @@ onMounted(() => workout.load())
     </RouterView>
   </main>
   <AppNav />
+  <TourHost />
 </template>
 
 <style scoped>

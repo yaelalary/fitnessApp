@@ -66,6 +66,12 @@ export const router = createRouter({
       props: true,
       meta: { tab: 'sessions', requiresProfile: true },
     },
+    {
+      path: '/visite/seance',
+      name: 'tour-session',
+      component: () => import('@/views/TourSessionView.vue'),
+      meta: { tab: 'home', requiresProfile: true },
+    },
     { path: '/stats', name: 'stats', component: () => import('@/views/StatsView.vue'), meta: { tab: 'stats', requiresProfile: true } },
     { path: '/outils', name: 'tools', component: () => import('@/views/ToolsView.vue'), meta: { standalone: true } },
     { path: '/reglages', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { standalone: true } },

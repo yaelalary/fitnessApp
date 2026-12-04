@@ -92,7 +92,7 @@ function pickMachine(entry: CatalogEntry) {
   <form class="stack-lg" novalidate @submit.prevent="emit('submit')">
     <SegmentedControl :model-value="draft.category" :options="categoryOptions" label="Catégorie" @update:model-value="setCategory" />
 
-    <FormField v-slot="field" label="Nom de l’exercice" :error="errors.name">
+    <FormField v-slot="field" label="Nom de l’exercice" :error="errors.name" data-tour="exercise-name">
       <input
         :id="field.id"
         v-model="name"
@@ -104,7 +104,7 @@ function pickMachine(entry: CatalogEntry) {
       />
     </FormField>
 
-    <div v-if="config.usesMachine" class="stack">
+    <div v-if="config.usesMachine" class="stack" data-tour="exercise-machine">
       <FormField v-slot="field" label="Machine">
         <MachineField :id="field.id" v-model="machine" :brand="draft.brand" @pick="pickMachine" />
       </FormField>
@@ -164,7 +164,7 @@ function pickMachine(entry: CatalogEntry) {
 
     <div class="sticky-actions">
       <slot name="secondary-action" />
-      <AppButton type="submit" variant="primary" icon="check" :loading="submitting">Enregistrer</AppButton>
+      <AppButton type="submit" variant="primary" icon="check" :loading="submitting" data-tour="exercise-save">Enregistrer</AppButton>
     </div>
   </form>
 </template>

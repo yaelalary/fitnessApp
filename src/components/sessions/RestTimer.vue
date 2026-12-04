@@ -22,7 +22,7 @@ function start() {
     <span class="numeric timer__value">{{ remaining }}</span>
     <AppButton size="sm" variant="ghost" icon="stop" @click="rest.stop">Arrêter</AppButton>
   </div>
-  <AppButton v-else size="sm" icon="timer" :disabled="seconds <= 0" @click="start">{{ startLabel }}</AppButton>
+  <AppButton v-else size="sm" icon="timer" :disabled="seconds <= 0" data-tour="rest-timer" @click="start">{{ startLabel }}</AppButton>
 </template>
 
 <style scoped>

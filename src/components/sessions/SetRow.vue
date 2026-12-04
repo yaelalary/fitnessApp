@@ -17,6 +17,7 @@ const labels = computed(() => setLabels(props.config.setNoun, props.config.repsL
 <template>
   <CheckableRow
     tag="li"
+    data-tour="set-row"
     :done="set.done"
     :marker="String(number)"
     :label="labels.done"

@@ -12,9 +12,10 @@ const EXPRESSIONS: Record<MascotExpression, { eyes: 'open' | 'closed'; mouth: 's
 import { computed, ref } from 'vue'
 import { useMascotAnimation, type MascotGesture } from '@/composables/useMascotAnimation'
 
-const props = withDefaults(defineProps<{ gesture?: MascotGesture; expression?: MascotExpression }>(), {
+const props = withDefaults(defineProps<{ gesture?: MascotGesture; expression?: MascotExpression; size?: 'md' | 'sm' }>(), {
   gesture: 'wave',
   expression: 'smile',
+  size: 'md',
 })
 defineSlots<{ default(): unknown }>()
 
@@ -35,7 +36,7 @@ defineExpose({ play })
 </script>
 
 <template>
-  <div class="mascot">
+  <div class="mascot" :class="`mascot--${size}`">
     <button type="button" class="mascot__button" aria-label="Faire sauter la mascotte" @click="play">
       <svg class="mascot__figure" viewBox="0 0 120 122" aria-hidden="true">
         <ellipse class="mascot__shadow" cx="60" cy="116" rx="34" ry="4" />
@@ -84,6 +85,14 @@ defineExpose({ play })
   display: flex;
   align-items: center;
   gap: var(--space-4);
+}
+
+.mascot--sm {
+  gap: var(--space-3);
+}
+
+.mascot--sm .mascot__figure {
+  width: var(--mascot-size-sm);
 }
 
 .mascot__button {

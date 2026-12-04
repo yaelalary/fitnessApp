@@ -13,11 +13,13 @@ import RoutineCard from '@/components/routines/RoutineCard.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
 import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
 import MascotMessage from '@/components/mascot/MascotMessage.vue'
+import { useOnboarding } from '@/composables/useOnboarding'
 
 const RECENT_SESSION_COUNT = 3
 
 const workout = useWorkoutStore()
 const launcher = useSessionLauncher()
+useOnboarding()
 
 const { drafts, finished, hasDrafts } = useSessionDrafts()
 const lastSessions = computed(() => finished.value.slice(0, RECENT_SESSION_COUNT))
@@ -40,7 +42,7 @@ const greeting = computed(() =>
     <SessionsInProgress v-if="hasDrafts" :sessions="drafts" />
 
     <section class="stack">
-      <div class="split">
+      <div class="split" data-tour="home-start">
         <h2 class="section-title">Démarrer une séance</h2>
         <AppButton size="sm" variant="ghost" icon="plus" @click="launcher.startEmpty">Séance libre</AppButton>
       </div>

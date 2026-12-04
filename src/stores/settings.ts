@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { loadSettings, saveSettings } from '@/services/settingsStorage'
 import type { Handedness } from '@/domain/handedness'
+import { withOnboardedProfile } from '@/domain/onboarding'
 
 export const useSettingsStore = defineStore('settings', () => {
   const initial = loadSettings()
@@ -9,11 +10,18 @@ export const useSettingsStore = defineStore('settings', () => {
   const token = ref(initial.token)
   const activeProfileId = ref<string | null>(initial.activeProfileId)
   const handedness = ref<Handedness>(initial.handedness)
+  const onboardedProfileIds = ref<string[]>(initial.onboardedProfileIds)
 
   const isGistConnected = computed(() => gistId.value.trim() !== '' && token.value.trim() !== '')
 
-  watch([gistId, token, activeProfileId, handedness], () => {
-    saveSettings({ gistId: gistId.value, token: token.value, activeProfileId: activeProfileId.value, handedness: handedness.value })
+  watch([gistId, token, activeProfileId, handedness, onboardedProfileIds], () => {
+    saveSettings({
+      gistId: gistId.value,
+      token: token.value,
+      activeProfileId: activeProfileId.value,
+      handedness: handedness.value,
+      onboardedProfileIds: onboardedProfileIds.value,
+    })
   })
 
   function setConnection(nextGistId: string, nextToken: string) {
@@ -34,5 +42,21 @@ export const useSettingsStore = defineStore('settings', () => {
     handedness.value = next
   }
 
-  return { gistId, token, activeProfileId, handedness, isGistConnected, setConnection, clearConnection, setActiveProfile, setHandedness }
+  function markOnboarded(profileId: string) {
+    onboardedProfileIds.value = withOnboardedProfile(onboardedProfileIds.value, profileId)
+  }
+
+  return {
+    gistId,
+    token,
+    activeProfileId,
+    handedness,
+    onboardedProfileIds,
+    isGistConnected,
+    setConnection,
+    clearConnection,
+    setActiveProfile,
+    setHandedness,
+    markOnboarded,
+  }
 })

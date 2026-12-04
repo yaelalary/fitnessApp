@@ -9,12 +9,15 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import ProfilesManager from '@/components/profiles/ProfilesManager.vue'
 import GistSettings from '@/components/settings/GistSettings.vue'
 import HandednessSettings from '@/components/settings/HandednessSettings.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import { useTourStore } from '@/stores/tour'
 
 const settings = useSettingsStore()
 const workout = useWorkoutStore()
 const profileAction = useAsyncAction()
 const gistAction = useAsyncAction()
 const confirm = useConfirm()
+const tour = useTourStore()
 
 function createProfile(name: string) {
   profileAction.run(() => workout.addProfile(name))
@@ -87,6 +90,13 @@ async function disconnect() {
         @create="createGist"
         @disconnect="disconnect"
       />
+    </section>
+
+    <section class="stack">
+      <h2 class="section-title">Aide</h2>
+      <div>
+        <AppButton icon="play" @click="tour.start">Revoir la visite guidée</AppButton>
+      </div>
     </section>
 
     <ConfirmActionDialog :request="confirm.request.value" @respond="confirm.respond" />

@@ -40,6 +40,8 @@
   --thumb-size-md: 4.5rem;
   --thumb-size-lg: 14rem;
   --mascot-size: 5.5rem;
+  --mascot-size-sm: 3.5rem;
+  --tour-card-width: 26rem;
   --image-ratio-wide: 3 / 2;
   --scroll-fade-size: var(--space-7);
   --mask-solid: black;

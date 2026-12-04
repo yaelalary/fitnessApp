@@ -16,6 +16,7 @@ const items = computed(() => NAV_TABS.map((tab) => ({ ...tab, active: route.meta
       :key="item.id"
       :to="{ name: item.routeName }"
       class="nav__link"
+      :data-tour="`nav-${item.id}`"
       :class="{ 'nav__link--active': item.active }"
       :aria-current="item.active ? 'page' : undefined"
     >

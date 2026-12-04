@@ -122,7 +122,7 @@ async function remove() {
     </EmptyState>
 
     <form v-else class="stack-lg" novalidate @submit.prevent="save">
-      <FormField v-slot="field" label="Nom du parcours" :error="errors.name">
+      <FormField v-slot="field" label="Nom du parcours" :error="errors.name" data-tour="routine-name">
         <input
           :id="field.id"
           v-model="draft.name"
@@ -153,7 +153,7 @@ async function remove() {
           </template>
         </SortableList>
         <ErrorMessage v-if="errors.items" :message="errors.items" />
-        <AppButton icon="plus" block @click="pickerOpen = true">Ajouter un exercice</AppButton>
+        <AppButton icon="plus" block data-tour="routine-add-exercise" @click="pickerOpen = true">Ajouter un exercice</AppButton>
       </section>
 
       <FormField v-slot="field" label="Notes">
