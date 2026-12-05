@@ -1,17 +1,21 @@
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Routine, Session } from '@/domain/types'
 import { createEmptySession, createSessionFromRoutine } from '@/domain/sessions'
-import { saveSessionDraft } from '@/services/sessionDrafts'
 import { useWorkoutStore } from '@/stores/workout'
+import { useSessionDraftsStore } from '@/stores/sessionDrafts'
 
 export function useSessionLauncher() {
   const router = useRouter()
   const workout = useWorkoutStore()
+  const drafts = useSessionDraftsStore()
+
+  const canStart = computed(() => drafts.canStart)
 
   function open(session: Session) {
     const profile = workout.activeProfile
-    if (!profile) return
-    saveSessionDraft(profile.id, session)
+    if (!profile || !drafts.canStart) return
+    drafts.save(profile.id, session)
     router.push({ name: 'session', params: { id: session.id } })
   }
 
@@ -23,5 +27,5 @@ export function useSessionLauncher() {
     open(createEmptySession())
   }
 
-  return { startFromRoutine, startEmpty }
+  return { canStart, startFromRoutine, startEmpty }
 }

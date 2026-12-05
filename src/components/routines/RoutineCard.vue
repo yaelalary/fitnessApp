@@ -3,8 +3,9 @@ import { computed } from 'vue'
 import type { Exercise, Routine } from '@/domain/types'
 import { countLabel } from '@/domain/numbers'
 import AppButton from '@/components/ui/AppButton.vue'
+import StartSessionButton from '@/components/sessions/StartSessionButton.vue'
 
-const props = defineProps<{ routine: Routine; exercisesById: ReadonlyMap<string, Exercise> }>()
+const props = defineProps<{ routine: Routine; exercisesById: ReadonlyMap<string, Exercise>; canStart: boolean }>()
 defineEmits<{ start: [] }>()
 
 const exerciseNames = computed(() =>
@@ -30,6 +31,6 @@ const itemCount = computed(() => countLabel(props.routine.items.length, 'exercic
       </div>
     </div>
     <p v-if="exerciseNames" class="muted small">{{ exerciseNames }}</p>
-    <AppButton variant="primary" icon="play" block @click="$emit('start')">Démarrer</AppButton>
+    <StartSessionButton label="Démarrer" :can-start="canStart" variant="primary" icon="play" block @start="$emit('start')" />
   </article>
 </template>

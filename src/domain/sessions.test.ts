@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
-import { addSet, completeAllEntries, finishedSessions, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
+import { addSet, canStartSession, completeAllEntries, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
 
 function exercise(id: string, overrides: Partial<Exercise> = {}): Exercise {
@@ -48,6 +48,20 @@ const history: Session[] = [
     ],
   },
 ]
+
+describe('démarrage d’une séance', () => {
+  const inProgress: Session = { id: 'leg-day', date: '2026-12-05', routineId: 'legs', title: 'Leg day', notes: '', entries: [] }
+
+  it('refuse d’en démarrer une deuxième tant qu’une séance est en cours', () => {
+    expect(canStartSession([])).toBe(true)
+    expect(canStartSession([inProgress])).toBe(false)
+  })
+
+  it('remplace le libellé du bouton quand une séance est déjà en cours', () => {
+    expect(startSessionLabel('Démarrer', true)).toBe('Démarrer')
+    expect(startSessionLabel('Démarrer', false)).toBe(SESSION_IN_PROGRESS_LABEL)
+  })
+})
 
 describe('finishedSessions', () => {
   const session = (id: string): Session => ({ id, date: '2026-11-29', routineId: null, title: id, notes: '', entries: [] })

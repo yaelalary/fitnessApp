@@ -2,13 +2,15 @@ import { computed, ref, watch } from 'vue'
 import type { Exercise, Session, SessionEntry } from '@/domain/types'
 import { cloneData, findById, moveItem, removeById, upsertById } from '@/domain/collections'
 import { completeAllEntries, createEntry, findLastEntry, withCurrentExerciseNames } from '@/domain/sessions'
-import { clearSessionDraft, loadSessionDraft, saveSessionDraft } from '@/services/sessionDrafts'
+import { loadSessionDraft } from '@/services/sessionDrafts'
 import { useWorkoutStore } from '@/stores/workout'
 import { useRestStore } from '@/stores/rest'
+import { useSessionDraftsStore } from '@/stores/sessionDrafts'
 
 export function useSessionEditor(sessionId: string) {
   const workout = useWorkoutStore()
   const rest = useRestStore()
+  const drafts = useSessionDraftsStore()
   const profileId = workout.activeProfile?.id ?? ''
 
   const saved = computed(() => findById(workout.sessions, sessionId) ?? null)
@@ -20,7 +22,7 @@ export function useSessionEditor(sessionId: string) {
     session,
     (current) => {
       if (!current) return
-      saveSessionDraft(profileId, current)
+      drafts.save(profileId, current)
       hasUnsavedChanges.value = true
     },
     { deep: true },
@@ -59,13 +61,13 @@ export function useSessionEditor(sessionId: string) {
   async function save() {
     if (!session.value) return
     await workout.saveSession(withCurrentExerciseNames(session.value, workout.exercisesById))
-    clearSessionDraft(profileId, sessionId)
+    drafts.clear(profileId, sessionId)
     hasUnsavedChanges.value = false
     rest.stopForSession(sessionId)
   }
 
   function discard() {
-    clearSessionDraft(profileId, sessionId)
+    drafts.clear(profileId, sessionId)
     hasUnsavedChanges.value = false
     rest.stopForSession(sessionId)
   }

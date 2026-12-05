@@ -12,6 +12,7 @@ import ActivityTiles from '@/components/stats/ActivityTiles.vue'
 import RoutineCard from '@/components/routines/RoutineCard.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
 import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
+import StartSessionButton from '@/components/sessions/StartSessionButton.vue'
 import MascotMessage from '@/components/mascot/MascotMessage.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
 
@@ -44,7 +45,7 @@ const greeting = computed(() =>
     <section class="stack">
       <div class="split" data-tour="home-start">
         <h2 class="section-title">Démarrer une séance</h2>
-        <AppButton size="sm" variant="ghost" icon="plus" @click="launcher.startEmpty">Séance libre</AppButton>
+        <StartSessionButton label="Séance libre" :can-start="launcher.canStart.value" size="sm" variant="ghost" icon="plus" @start="launcher.startEmpty" />
       </div>
       <EmptyState
         v-if="workout.routines.length === 0"
@@ -60,6 +61,7 @@ const greeting = computed(() =>
         :key="routine.id"
         :routine="routine"
         :exercises-by-id="workout.exercisesById"
+        :can-start="launcher.canStart.value"
         @start="launcher.startFromRoutine(routine)"
       />
     </section>

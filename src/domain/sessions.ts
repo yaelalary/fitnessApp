@@ -13,6 +13,16 @@ export function sortSessionsDesc(sessions: readonly Session[]): Session[] {
   return [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
 }
 
+export const SESSION_IN_PROGRESS_LABEL = 'Séance déjà en cours'
+
+export function canStartSession(sessionsInProgress: readonly Session[]): boolean {
+  return sessionsInProgress.length === 0
+}
+
+export function startSessionLabel(label: string, canStart: boolean): string {
+  return canStart ? label : SESSION_IN_PROGRESS_LABEL
+}
+
 export function finishedSessions(sessions: readonly Session[], drafts: readonly Session[]): Session[] {
   const inProgress = new Set(drafts.map((draft) => draft.id))
   return sessions.filter((session) => !inProgress.has(session.id))

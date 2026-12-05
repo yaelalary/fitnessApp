@@ -32,6 +32,7 @@ const launcher = useSessionLauncher()
       :key="routine.id"
       :routine="routine"
       :exercises-by-id="workout.exercisesById"
+      :can-start="launcher.canStart.value"
       @start="launcher.startFromRoutine(routine)"
     />
   </div>

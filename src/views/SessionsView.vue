@@ -7,6 +7,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import SessionCard from '@/components/sessions/SessionCard.vue'
 import SessionsInProgress from '@/components/sessions/SessionsInProgress.vue'
+import StartSessionButton from '@/components/sessions/StartSessionButton.vue'
 
 const launcher = useSessionLauncher()
 const { drafts, finished, hasDrafts } = useSessionDrafts()
@@ -20,7 +21,7 @@ const showFinishedTitle = computed(() => hasDrafts.value && hasFinished.value)
   <div class="page">
     <PageHeader title="Historique" subtitle="Toutes tes séances">
       <template #actions>
-        <AppButton variant="primary" icon="plus" @click="launcher.startEmpty">Séance</AppButton>
+        <StartSessionButton label="Séance" :can-start="launcher.canStart.value" variant="primary" icon="plus" @start="launcher.startEmpty" />
       </template>
     </PageHeader>
 
