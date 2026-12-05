@@ -1,6 +1,6 @@
 import type { FileChanges, Profile, WorkoutSnapshot } from './types'
 import { isImageFileName } from './images'
-import { normalizeProfile, serializeProfile } from './profiles'
+import { normalizeProfile, serializeProfile, touchProfile } from './profiles'
 
 const PROFILE_FILE_PREFIX = 'profile-'
 const PROFILE_FILE_SUFFIX = '.json'
@@ -34,6 +34,20 @@ export function parseStorageFiles(files: Readonly<Record<string, string>>): Work
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const images = Object.fromEntries(entries.filter(([name]) => isImageFileName(name)))
   return { profiles, images }
+}
+
+export function latestProfile(storedContent: string | null, known: Profile): Profile {
+  const stored = storedContent === null ? null : parseProfile(storedContent)
+  return stored?.id === known.id ? stored : known
+}
+
+export function applyProfileUpdate(
+  storedContent: string | null,
+  known: Profile,
+  update: (profile: Profile) => Profile,
+  now: Date = new Date(),
+): Profile {
+  return touchProfile(update(latestProfile(storedContent, known)), now)
 }
 
 export function profileFileChanges(profile: Profile): FileChanges {

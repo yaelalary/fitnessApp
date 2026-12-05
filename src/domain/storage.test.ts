@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { planImageChange, releaseImage, resolveImageSrc } from './images'
+import type { Profile } from './types'
+import { upsertById } from './collections'
 import {
   applyFileChanges,
+  applyProfileUpdate,
   imagesAfterChanges,
   parseStorageFiles,
   profileFileChanges,
@@ -11,7 +14,7 @@ import {
   snapshotToFiles,
   withoutUnknownDeletions,
 } from './storageFiles'
-import { createProfile, normalizeProfile, validateProfileName } from './profiles'
+import { createProfile, normalizeProfile, normalizeSession, serializeProfile, validateProfileName } from './profiles'
 
 describe('planImageChange', () => {
   it('ne change rien quand on garde l’image', () => {
@@ -79,6 +82,34 @@ describe('fichiers de stockage', () => {
     expect(imagesAfterChanges({ 'image-a.txt': 'x' }, { ...profileFileChanges(alex), 'image-a.txt': null, 'image-b.txt': 'y' })).toEqual({
       'image-b.txt': 'y',
     })
+  })
+})
+
+describe('applyProfileUpdate', () => {
+  const now = new Date('2026-12-05T09:07:08.000Z')
+  const stored = normalizeProfile({
+    id: 'tifenn',
+    name: 'Tifenn',
+    exercises: [{ id: 'presse', name: 'Presse' }],
+    routines: [{ id: 'haut', name: 'Upper body', items: [] }],
+    sessions: [{ id: 'ancienne', date: '2026-12-02', entries: [] }],
+  })!
+  const staleCopy = { ...createProfile('Tifenn'), id: 'tifenn' }
+  const newSession = normalizeSession({ id: 'nouvelle', date: '2026-12-04', entries: [] })
+  const addSession = (profile: Profile): Profile => ({ ...profile, sessions: upsertById(profile.sessions, newSession) })
+
+  it('applique la modification sur la version enregistrée, pas sur une copie en mémoire périmée', () => {
+    const next = applyProfileUpdate(serializeProfile(stored), staleCopy, addSession, now)
+    expect(next.exercises.map((exercise) => exercise.id)).toEqual(['presse'])
+    expect(next.routines.map((routine) => routine.id)).toEqual(['haut'])
+    expect(next.sessions.map((session) => session.id)).toEqual(['ancienne', 'nouvelle'])
+    expect(next.updatedAt).toBe(now.toISOString())
+  })
+
+  it('repart de la copie en mémoire quand le fichier est absent, illisible ou d’un autre profil', () => {
+    for (const content of [null, '{pas du json', serializeProfile({ ...stored, id: 'autre' })]) {
+      expect(applyProfileUpdate(content, staleCopy, addSession, now).sessions.map((session) => session.id)).toEqual(['nouvelle'])
+    }
   })
 })
 

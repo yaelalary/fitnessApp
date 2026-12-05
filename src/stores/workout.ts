@@ -7,10 +7,11 @@ import { sortExercises, validateExerciseName, withSavedExercise } from '@/domain
 import { addSessionExercisesToRoutine, removeExerciseFromRoutines } from '@/domain/routines'
 import { withoutFollowedExercise } from '@/domain/stats'
 import { sortSessionsDesc } from '@/domain/sessions'
-import { createProfile, touchProfile } from '@/domain/profiles'
+import { createProfile } from '@/domain/profiles'
 import { planImageChange, releaseImage, storedFileOf, type ImageInput } from '@/domain/images'
 import { createId } from '@/domain/ids'
 import {
+  applyProfileUpdate,
   imagesAfterChanges,
   parseStorageFiles,
   profileFileChanges,
@@ -85,10 +86,19 @@ export const useWorkoutStore = defineStore('workout', () => {
     return activeProfile.value
   }
 
-  const updateActiveProfile = serialize(async (update: (profile: Profile) => Profile, extraChanges: FileChanges = {}) => {
-    const next = touchProfile(update(requireActiveProfile()))
-    await commit(upsertById(profiles.value, next), { ...extraChanges, ...profileFileChanges(next) })
-  })
+  const updateProfile = serialize(
+    async (profileId: string, update: (profile: Profile) => Profile, extraChanges: FileChanges = {}) => {
+      const known = findById(profiles.value, profileId)
+      if (!known) throw new Error('Ce profil n’existe plus.')
+      const stored = await fileStore().readFile(profileFileName(profileId))
+      const next = applyProfileUpdate(stored, known, update)
+      await commit(upsertById(profiles.value, next), { ...extraChanges, ...profileFileChanges(next) })
+    },
+  )
+
+  function updateActiveProfile(update: (profile: Profile) => Profile, extraChanges: FileChanges = {}) {
+    return updateProfile(requireActiveProfile().id, update, extraChanges)
+  }
 
   async function saveExercise(exercise: Exercise, imageInput: ImageInput): Promise<Exercise> {
     const previous = findById(requireActiveProfile().exercises, exercise.id)
@@ -180,10 +190,8 @@ export const useWorkoutStore = defineStore('workout', () => {
   }
 
   async function renameProfile(profileId: string, name: string) {
-    const profile = findById(profiles.value, profileId)
-    if (!profile) return
-    const renamed = touchProfile({ ...profile, name: name.trim() })
-    await commit(upsertById(profiles.value, renamed), profileFileChanges(renamed))
+    if (!findById(profiles.value, profileId)) return
+    await updateProfile(profileId, (profile) => ({ ...profile, name: name.trim() }))
   }
 
   async function deleteProfile(profileId: string) {

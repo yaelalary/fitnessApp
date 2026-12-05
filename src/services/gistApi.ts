@@ -59,8 +59,17 @@ async function readFileContent(file: GistFile): Promise<string> {
   }
 }
 
+function fetchGist(gistId: string, token: string): Promise<GistResponse> {
+  return request<GistResponse>(`/gists/${encodeURIComponent(gistId)}`, token)
+}
+
+export async function fetchGistFile(gistId: string, token: string, fileName: string): Promise<string | null> {
+  const file = (await fetchGist(gistId, token)).files[fileName]
+  return file ? readFileContent(file) : null
+}
+
 export async function fetchGistFiles(gistId: string, token: string): Promise<Record<string, string>> {
-  const gist = await request<GistResponse>(`/gists/${encodeURIComponent(gistId)}`, token)
+  const gist = await fetchGist(gistId, token)
   const files = Object.entries(gist.files).filter((entry): entry is [string, GistFile] => entry[1] !== null)
   const contents = await Promise.all(files.map(async ([name, file]) => [name, await readFileContent(file)] as const))
   return Object.fromEntries(contents)
