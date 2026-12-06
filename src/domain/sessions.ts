@@ -23,6 +23,10 @@ export function startSessionLabel(label: string, canStart: boolean): string {
   return canStart ? label : SESSION_IN_PROGRESS_LABEL
 }
 
+export function performedEntries(session: Session): SessionEntry[] {
+  return session.entries.filter((entry) => !entry.skipped)
+}
+
 export function finishedSessions(sessions: readonly Session[], drafts: readonly Session[]): Session[] {
   const inProgress = new Set(drafts.map((draft) => draft.id))
   return sessions.filter((session) => !inProgress.has(session.id))
@@ -35,7 +39,7 @@ export function findLastEntry(
 ): SessionEntry | null {
   for (const session of sortSessionsDesc(sessions)) {
     if (session.id === excludeSessionId) continue
-    const entry = session.entries.find((candidate) => candidate.exerciseId === exerciseId)
+    const entry = performedEntries(session).find((candidate) => candidate.exerciseId === exerciseId)
     if (entry) return entry
   }
   return null
@@ -77,6 +81,7 @@ export function createEntry(
     durationMinutes: intervals.length > 0 ? totalDuration(intervals) : targets.durationMinutes,
     distanceKm: previous?.distanceKm ?? 0,
     sessionNote: sessionNote.trim(),
+    skipped: false,
   }
 }
 
@@ -140,23 +145,26 @@ export interface SessionSummary {
   completedSetCount: number
   volumeKg: number
   cardioMinutes: number
+  skippedCount: number
 }
 
-function cardioMinutesOf(session: Session): number {
-  return session.entries
+function cardioMinutesOf(entries: readonly SessionEntry[]): number {
+  return entries
     .filter((entry) => entry.category === 'cardio')
     .reduce((sum, entry) => sum + entry.durationMinutes, 0)
 }
 
 export function summarizeSession(session: Session): SessionSummary {
-  const sample = mergeSamples(session.entries.map(entryToSample))
-  const seriesEntries = session.entries.filter((entry) => categoryOf(entry.category).setNoun === SERIES)
+  const entries = performedEntries(session)
+  const sample = mergeSamples(entries.map(entryToSample))
+  const seriesEntries = entries.filter((entry) => categoryOf(entry.category).setNoun === SERIES)
   return {
-    exerciseCount: session.entries.length,
+    exerciseCount: entries.length,
     setCount: seriesEntries.reduce((sum, entry) => sum + entry.sets.length, 0),
     completedSetCount: sample.sets.filter((set) => set.done).length,
     volumeKg: METRICS.volume.compute(sample) ?? 0,
-    cardioMinutes: cardioMinutesOf(session),
+    cardioMinutes: cardioMinutesOf(entries),
+    skippedCount: session.entries.length - entries.length,
   }
 }
 
@@ -188,11 +196,11 @@ export function isEntryComplete(entry: SessionEntry): boolean {
 }
 
 export function completeAllEntries(session: Session): Session {
-  return { ...session, entries: session.entries.map((entry) => completionRuleOf(entry).complete(entry)) }
+  return { ...session, entries: session.entries.map((entry) => (entry.skipped ? entry : completionRuleOf(entry).complete(entry))) }
 }
 
 export function hasPendingEntries(session: Session): boolean {
-  return session.entries.some((entry) => completionRuleOf(entry).isPending(entry))
+  return performedEntries(session).some((entry) => completionRuleOf(entry).isPending(entry))
 }
 
 export function describePerformance(entry: SessionEntry): string {
@@ -219,6 +227,7 @@ export function describeSessionSummary(summary: SessionSummary): string {
   if (summary.setCount > 0) parts.push(countLabel(summary.setCount, 'série'))
   if (summary.volumeKg > 0) parts.push(`${formatNumber(summary.volumeKg)} kg soulevés`)
   if (summary.cardioMinutes > 0) parts.push(`${formatDuration(summary.cardioMinutes)} de cardio`)
+  if (summary.skippedCount > 0) parts.push(countLabel(summary.skippedCount, 'exercice passé', 'exercices passés'))
   return parts.join(' · ')
 }
 

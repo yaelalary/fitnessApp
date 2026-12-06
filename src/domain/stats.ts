@@ -1,6 +1,6 @@
 import type { Exercise, Session } from './types'
 import { METRICS, type MetricId } from './metrics'
-import { entryToSample, mergeSamples, summarizeSession } from './sessions'
+import { entryToSample, mergeSamples, performedEntries, summarizeSession } from './sessions'
 import { addDaysIso, daysBetween, startOfWeekIso } from './dates'
 import { percentChange } from './numbers'
 
@@ -21,7 +21,7 @@ export function buildProgression(sessions: readonly Session[], exerciseId: strin
   return [...sessions]
     .sort((a, b) => a.date.localeCompare(b.date))
     .flatMap((session) => {
-      const entries = session.entries.filter((entry) => entry.exerciseId === exerciseId)
+      const entries = performedEntries(session).filter((entry) => entry.exerciseId === exerciseId)
       if (entries.length === 0) return []
       const value = metric.compute(mergeSamples(entries.map(entryToSample)))
       const source = { sessionId: session.id, entryId: entries[0].id }

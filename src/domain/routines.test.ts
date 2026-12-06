@@ -25,6 +25,7 @@ function entry(exerciseId: string, weightKg = 20): SessionEntry {
     durationMinutes: 0,
     distanceKm: 0,
     sessionNote: '',
+    skipped: false,
   }
 }
 

@@ -6,7 +6,6 @@ import { setNounTitle } from '@/domain/setNouns'
 import { addSet, describePerformance, isEntryComplete, removeSet, updateSet } from '@/domain/sessions'
 import AppButton from '@/components/ui/AppButton.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
-import NoteField from '@/components/ui/NoteField.vue'
 import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import ApplyToExerciseButton, { type ExerciseUpdateProps } from '@/components/exercises/ApplyToExerciseButton.vue'
@@ -14,6 +13,7 @@ import ExerciseNoteField from '@/components/exercises/ExerciseNoteField.vue'
 import ExerciseSummary from '@/components/exercises/ExerciseSummary.vue'
 import RestField from '@/components/exercises/RestField.vue'
 import RestTimer from './RestTimer.vue'
+import SessionNoteField from './SessionNoteField.vue'
 import IntervalsEditor from './IntervalsEditor.vue'
 import MovementDialog from '@/components/movements/MovementDialog.vue'
 import { resolveMovement } from '@/domain/movements'
@@ -93,15 +93,13 @@ function patchSet(index: number, changes: Partial<SetLog>) {
     <IntervalsEditor v-else :entry="entry" :config="config" @update="emit('update', $event)" />
 
     <ExerciseNoteField :exercise="exercise" />
-    <NoteField
-      :model-value="entry.sessionNote"
-      label="Notes de séance"
-      placeholder="Pour cette séance seulement…"
-      @update:model-value="patch({ sessionNote: $event })"
-    />
+    <SessionNoteField :model-value="entry.sessionNote" @update:model-value="patch({ sessionNote: $event })" />
 
     <ErrorMessage v-if="exerciseUpdate?.error" :message="exerciseUpdate.error" />
     <RemoveItemButton @remove="emit('remove')">
+      <template #beside>
+        <AppButton size="sm" variant="ghost" icon="forward" @click="patch({ skipped: true })">Passer</AppButton>
+      </template>
       <ApplyToExerciseButton
         v-if="exerciseUpdate"
         :up-to-date="exerciseUpdate.upToDate"

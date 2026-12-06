@@ -22,6 +22,7 @@ import FormField from '@/components/ui/FormField.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AddExerciseDialog from '@/components/exercises/AddExerciseDialog.vue'
 import SessionEntryCard from '@/components/sessions/SessionEntryCard.vue'
+import SkippedEntryCard from '@/components/sessions/SkippedEntryCard.vue'
 import SortableList from '@/components/ui/SortableList.vue'
 import RoutineUpdatePrompt from '@/components/sessions/RoutineUpdatePrompt.vue'
 
@@ -176,7 +177,17 @@ async function remove() {
 
       <SortableList :items="rows" :item-key="rowKey" @move="editor.moveEntry">
         <template #default="{ item: row }">
+          <SkippedEntryCard
+            v-if="row.entry.skipped"
+            :entry="row.entry"
+            :exercise="row.exercise"
+            :image-src="row.imageSrc"
+            @update="editor.updateEntry"
+            @move="moveBy(row, $event)"
+            @remove="editor.removeEntry(row.entry.id)"
+          />
           <SessionEntryCard
+            v-else
             :session-id="id"
             :entry="row.entry"
             :exercise="row.exercise"

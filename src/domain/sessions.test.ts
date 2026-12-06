@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
 import { addSet, canStartSession, completeAllEntries, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
+import { buildProgression } from './stats'
 
 function exercise(id: string, overrides: Partial<Exercise> = {}): Exercise {
   return { ...createExercise('strength'), id, name: id, ...overrides }
@@ -44,6 +45,7 @@ const history: Session[] = [
         durationMinutes: 0,
         distanceKm: 0,
         sessionNote: 'Fatigué',
+        skipped: false,
       },
     ],
   },
@@ -197,6 +199,7 @@ describe('summarizeSession', () => {
       completedSetCount: 2,
       volumeKg: 760,
       cardioMinutes: 0,
+      skippedCount: 0,
     })
   })
 
@@ -220,5 +223,26 @@ describe('summarizeSession', () => {
     const stretch = { ...base, id: 's', category: 'stretching' as const, sets: [{ reps: 30, weightKg: 0, done: true }] }
     const session: Session = { ...history[0], entries: [base, stretch] }
     expect(describeSessionSummary(summarizeSession(session))).toBe('2 exercices · 2 séries · 760 kg soulevés')
+  })
+})
+
+describe('exercice passé', () => {
+  const done = history[0].entries[0]
+  const skipped = { ...done, id: 'panne', skipped: true, sets: [{ reps: 10, weightKg: 90, done: true }] }
+  const brokenMachineDay: Session = { ...history[0], id: 'panne-du-jour', date: '2026-12-05', entries: [skipped] }
+
+  it('n’est pas repris comme « dernière fois » à la séance suivante', () => {
+    expect(findLastEntry([...history, brokenMachineDay], 'press')?.id).toBe('e1')
+  })
+
+  it('ne compte ni dans le résumé ni dans les séries restantes, et reste tel quel quand on coche tout', () => {
+    const session: Session = { ...history[0], entries: [done, skipped] }
+    expect(describeSessionSummary(summarizeSession(session))).toBe('1 exercice · 2 séries · 760 kg soulevés · 1 exercice passé')
+    expect(hasPendingEntries(session)).toBe(false)
+    expect(completeAllEntries(session).entries[1]).toEqual(skipped)
+  })
+
+  it('n’ajoute pas de point à la courbe de progression', () => {
+    expect(buildProgression([...history, brokenMachineDay], 'press', 'maxWeight').map((point) => point.id)).toEqual(['old'])
   })
 })

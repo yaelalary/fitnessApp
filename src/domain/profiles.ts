@@ -114,6 +114,7 @@ function normalizeEntry(value: unknown): SessionEntry {
     durationMinutes: intervals.length > 0 ? totalDuration(intervals) : toSafeNumber(raw.durationMinutes),
     distanceKm: toSafeNumber(raw.distanceKm),
     sessionNote: asString(raw.sessionNote),
+    skipped: raw.skipped === true,
   }
 }
 

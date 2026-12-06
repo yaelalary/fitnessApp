@@ -72,6 +72,7 @@ export interface SessionEntry {
   durationMinutes: number
   distanceKm: number
   sessionNote: string
+  skipped: boolean
 }
 
 export interface Session {

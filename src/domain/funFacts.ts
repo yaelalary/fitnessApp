@@ -1,5 +1,5 @@
 import type { Session } from './types'
-import { sortSessionsDesc, summarizeSession } from './sessions'
+import { performedEntries, sortSessionsDesc, summarizeSession } from './sessions'
 import { RECENT_DAYS, sessionsWithinDays } from './stats'
 import { formatMass, formatNumber, formatWithUnit } from './numbers'
 import { formatHoursAndMinutes } from './dates'
@@ -28,7 +28,7 @@ export function factTotals(sessions: readonly Session[]): FactTotals {
   return sessions.reduce<FactTotals>(
     (totals, session) => {
       const summary = summarizeSession(session)
-      const distanceKm = session.entries.reduce((sum, entry) => sum + entry.distanceKm, 0)
+      const distanceKm = performedEntries(session).reduce((sum, entry) => sum + entry.distanceKm, 0)
       return {
         volumeKg: totals.volumeKg + summary.volumeKg,
         cardioMinutes: totals.cardioMinutes + summary.cardioMinutes,

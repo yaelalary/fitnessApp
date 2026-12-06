@@ -15,6 +15,7 @@ function entry(overrides: Partial<SessionEntry>): SessionEntry {
     durationMinutes: 0,
     distanceKm: 0,
     sessionNote: '',
+    skipped: false,
     ...overrides,
   }
 }

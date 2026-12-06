@@ -1,6 +1,7 @@
 import type { Exercise, Routine, RoutineItem, Session, SessionEntry } from './types'
 import { createId } from './ids'
 import { targetsFromEntry } from './exerciseDefaults'
+import { performedEntries } from './sessions'
 import { requiredText, type ValidationErrors } from './validation'
 
 export type RoutineField = 'name' | 'items'
@@ -46,7 +47,7 @@ function routineItemFromEntry(entry: SessionEntry, exercise: Exercise): RoutineI
 
 export function exercisesMissingFromRoutine(routine: Routine, session: Session, exercisesById: ReadonlyMap<string, Exercise>): Exercise[] {
   const missing = new Map<string, Exercise>()
-  for (const entry of session.entries) {
+  for (const entry of performedEntries(session)) {
     const exercise = exercisesById.get(entry.exerciseId)
     if (exercise && !isInRoutine(routine.items, exercise.id)) missing.set(exercise.id, exercise)
   }

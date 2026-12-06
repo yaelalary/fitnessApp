@@ -1,7 +1,7 @@
 import type { Session } from './types'
 import { categoryOf } from './categories'
 import { METRICS, type MetricId } from './metrics'
-import { entryToSample, mergeSamples } from './sessions'
+import { entryToSample, mergeSamples, performedEntries } from './sessions'
 import { countLabel } from './numbers'
 
 export interface SessionRecord {
@@ -23,7 +23,7 @@ export interface RecapContext {
 }
 
 function metricValue(session: Session, exerciseId: string, metricId: MetricId): number | null {
-  const entries = session.entries.filter((entry) => entry.exerciseId === exerciseId)
+  const entries = performedEntries(session).filter((entry) => entry.exerciseId === exerciseId)
   return entries.length === 0 ? null : METRICS[metricId].compute(mergeSamples(entries.map(entryToSample)))
 }
 
@@ -40,7 +40,7 @@ function bestBefore(session: Session, history: readonly Session[], exerciseId: s
 }
 
 export function sessionRecords(session: Session, history: readonly Session[]): SessionRecord[] {
-  const firstEntries = [...new Map(session.entries.map((entry) => [entry.exerciseId, entry])).values()]
+  const firstEntries = [...new Map(performedEntries(session).map((entry) => [entry.exerciseId, entry])).values()]
   return firstEntries.flatMap((entry) =>
     categoryOf(entry.category).recordMetrics.flatMap((metricId) => {
       const value = metricValue(session, entry.exerciseId, metricId)
