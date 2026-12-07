@@ -11,7 +11,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import LoadingState from '@/components/ui/LoadingState.vue'
 import ProfileChooser from '@/components/profiles/ProfileChooser.vue'
-import ToolsShortcut from '@/components/layout/ToolsShortcut.vue'
+import SettingsShortcut from '@/components/layout/SettingsShortcut.vue'
 import RefillAlert from '@/components/tools/RefillAlert.vue'
 import { useRefillStore } from '@/stores/refill'
 import { useRestStore } from '@/stores/rest'
@@ -33,7 +33,7 @@ const restBannerSessionId = computed(() => {
   if (sessionId === null) return null
   return route.name === 'session' && route.params.id === sessionId ? null : sessionId
 })
-const showRefillAlert = computed(() => refill.phase === 'ready' && route.name !== 'tools')
+const showRefillAlert = computed(() => refill.phase === 'ready' && route.name !== 'settings')
 
 const gate = computed<Gate>(() => {
   if (route.meta.standalone) return 'content'
@@ -57,7 +57,7 @@ onMounted(() => workout.load())
     :synced="workout.storageKind === 'gist'"
     @switch-profile="settings.setActiveProfile"
   >
-    <ToolsShortcut :refill-phase="refill.phase" :refill-remaining-seconds="refill.remainingSeconds" />
+    <SettingsShortcut :refill-phase="refill.phase" :refill-remaining-seconds="refill.remainingSeconds" />
   </AppHeader>
   <div class="banners">
     <RestBanner
@@ -76,7 +76,7 @@ onMounted(() => workout.load())
     </div>
     <div v-else-if="gate === 'error'" class="page">
       <ErrorMessage :message="workout.loadError ?? 'Chargement impossible.'" retry-label="Réessayer" @retry="workout.load" />
-      <AppButton :to="{ name: 'settings' }" icon="settings">Vérifier les réglages</AppButton>
+      <AppButton :to="{ name: 'admin' }" icon="tools">Vérifier la sauvegarde</AppButton>
     </div>
     <div v-else-if="gate === 'choose-profile'" class="page">
       <ProfileChooser

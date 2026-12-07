@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import type { Profile } from '@/domain/types'
+import { useSettingsStore } from '@/stores/settings'
+import { useWorkoutStore } from '@/stores/workout'
+import { useAsyncAction } from '@/composables/useAsyncAction'
+import { useConfirm } from '@/composables/useConfirm'
+import ConfirmActionDialog from '@/components/ui/ConfirmActionDialog.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import ProfilesManager from '@/components/profiles/ProfilesManager.vue'
+import GistSettings from '@/components/settings/GistSettings.vue'
+
+const settings = useSettingsStore()
+const workout = useWorkoutStore()
+const profileAction = useAsyncAction()
+const gistAction = useAsyncAction()
+const confirm = useConfirm()
+
+function createProfile(name: string) {
+  profileAction.run(() => workout.addProfile(name))
+}
+
+function renameProfile(profileId: string, name: string) {
+  profileAction.run(() => workout.renameProfile(profileId, name))
+}
+
+async function removeProfile(profile: Profile) {
+  const confirmed = await confirm.ask({
+    title: 'Supprimer le profil ?',
+    message: `Le profil « ${profile.name} » et toutes ses données (exercices, parcours, séances) seront supprimés.`,
+    confirmLabel: 'Supprimer',
+    destructive: true,
+  })
+  if (confirmed) await profileAction.run(() => workout.deleteProfile(profile.id))
+}
+
+function connect(gistId: string, token: string) {
+  gistAction.run(() => workout.connectGist(gistId, token))
+}
+
+function createGist(token: string) {
+  gistAction.run(() => workout.createGistFromCurrentData(token))
+}
+
+async function disconnect() {
+  const confirmed = await confirm.ask({
+    title: 'Déconnecter le gist ?',
+    message: 'Cet appareil n’utilisera plus le gist. Les données du gist ne sont pas supprimées.',
+    confirmLabel: 'Déconnecter',
+  })
+  if (confirmed) await gistAction.run(() => workout.disconnectGist())
+}
+</script>
+
+<template>
+  <div class="page">
+    <PageHeader title="Admin" :back-to="{ name: 'home' }" />
+
+    <section class="stack">
+      <h2 class="section-title">Profils</h2>
+      <ProfilesManager
+        :profiles="workout.profiles"
+        :active-profile-id="settings.activeProfileId"
+        :busy="profileAction.busy.value"
+        :error="profileAction.error.value"
+        @create="createProfile"
+        @rename="renameProfile"
+        @remove="removeProfile"
+      />
+    </section>
+
+    <section class="stack">
+      <h2 class="section-title">Sauvegarde GitHub Gist</h2>
+      <GistSettings
+        :key="String(settings.isGistConnected)"
+        :connected="settings.isGistConnected"
+        :gist-id="settings.gistId"
+        :token="settings.token"
+        :busy="gistAction.busy.value"
+        :error="gistAction.error.value"
+        @connect="connect"
+        @create="createGist"
+        @disconnect="disconnect"
+      />
+    </section>
+
+    <ConfirmActionDialog :request="confirm.request.value" @respond="confirm.respond" />
+  </div>
+</template>

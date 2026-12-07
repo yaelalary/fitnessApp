@@ -26,7 +26,7 @@ function onSwitch(event: Event) {
         <option v-for="profile in profiles" :key="profile.id" :value="profile.id">{{ profile.name }}</option>
       </select>
       <slot />
-      <AppButton :to="{ name: 'settings' }" variant="ghost" icon="settings" icon-only label="Réglages" />
+      <AppButton :to="{ name: 'admin' }" variant="ghost" icon="tools" icon-only label="Admin" />
     </div>
   </header>
 </template>

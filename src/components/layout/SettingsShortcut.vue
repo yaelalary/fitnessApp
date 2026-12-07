@@ -10,13 +10,13 @@ const props = defineProps<{ refillPhase: RefillPhase; refillRemainingSeconds: nu
 const isCounting = computed(() => props.refillPhase !== 'idle')
 const isReady = computed(() => props.refillPhase === 'ready')
 const countdown = computed(() => (isReady.value ? 'Prête' : formatClock(props.refillRemainingSeconds)))
-const label = computed(() => (isReady.value ? 'Outils : gourde prête' : `Outils : gourde dans ${countdown.value}`))
+const label = computed(() => (isReady.value ? 'Réglages : gourde prête' : `Réglages : gourde dans ${countdown.value}`))
 </script>
 
 <template>
   <RouterLink
     v-if="isCounting"
-    :to="{ name: 'tools' }"
+    :to="{ name: 'settings' }"
     class="shortcut"
     :class="{ 'shortcut--ready': isReady }"
     :aria-label="label"
@@ -24,7 +24,7 @@ const label = computed(() => (isReady.value ? 'Outils : gourde prête' : `Outils
     <AppIcon name="droplet" />
     <span class="numeric">{{ countdown }}</span>
   </RouterLink>
-  <AppButton v-else :to="{ name: 'tools' }" variant="ghost" icon="tools" icon-only label="Outils" />
+  <AppButton v-else :to="{ name: 'settings' }" variant="ghost" icon="settings" icon-only label="Réglages" />
 </template>
 
 <style scoped>
