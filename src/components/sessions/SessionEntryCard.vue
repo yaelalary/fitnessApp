@@ -4,6 +4,7 @@ import type { Exercise, SessionEntry, SetLog } from '@/domain/types'
 import { categoryOf } from '@/domain/categories'
 import { setNounTitle } from '@/domain/setNouns'
 import { addSet, describePerformance, isEntryComplete, removeSet, updateSet } from '@/domain/sessions'
+import { NO_TARGET_CHANGES, setChangeAt } from '@/domain/exerciseDefaults'
 import AppButton from '@/components/ui/AppButton.vue'
 import DragHandle from '@/components/ui/DragHandle.vue'
 import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
@@ -39,6 +40,9 @@ const previousSummary = computed(() => (props.previous ? describePerformance(pro
 const complete = computed(() => isEntryComplete(props.entry))
 const demoOpen = ref(false)
 const anchorId = computed(() => entryAnchorId(props.entry.id))
+const changes = computed(() => props.exerciseUpdate?.changes ?? NO_TARGET_CHANGES)
+const setRows = computed(() => props.entry.sets.map((set, index) => ({ set, index, changes: setChangeAt(changes.value, index) })))
+const restChanged = computed(() => changes.value.restSeconds)
 const { movements, ensureLoaded } = useMovementCatalog()
 const movement = computed(() => resolveMovement(movements.value, props.exercise))
 
@@ -69,16 +73,17 @@ function patchSet(index: number, changes: Partial<SetLog>) {
     <template v-if="config.tracking === 'sets'">
       <ol class="stack">
         <SetRow
-          v-for="(set, setIndex) in entry.sets"
-          :key="setIndex"
-          :set="set"
-          :index="setIndex"
+          v-for="row in setRows"
+          :key="row.index"
+          :set="row.set"
+          :index="row.index"
           :config="config"
-          @update="patchSet(setIndex, $event)"
-          @remove="emit('update', removeSet(entry, setIndex))"
+          :changes="row.changes"
+          @update="patchSet(row.index, $event)"
+          @remove="emit('update', removeSet(entry, row.index))"
         />
       </ol>
-      <RestField v-if="config.usesRest" :model-value="entry.restSeconds" @update:model-value="patch({ restSeconds: $event })" />
+      <RestField v-if="config.usesRest" :changed="restChanged" :model-value="entry.restSeconds" @update:model-value="patch({ restSeconds: $event })" />
       <div class="cluster">
         <AppButton size="sm" icon="plus" @click="emit('update', addSet(entry))">{{ addSetLabel }}</AppButton>
         <RestTimer
@@ -91,7 +96,7 @@ function patchSet(index: number, changes: Partial<SetLog>) {
       </div>
     </template>
 
-    <IntervalsEditor v-else :entry="entry" :config="config" @update="emit('update', $event)" />
+    <IntervalsEditor v-else :entry="entry" :config="config" :changes="changes" @update="emit('update', $event)" />
 
     <ExerciseNoteField :exercise="exercise" />
     <SessionNoteField :model-value="entry.sessionNote" @update:model-value="patch({ sessionNote: $event })" />

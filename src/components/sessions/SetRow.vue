@@ -3,11 +3,14 @@ import { computed } from 'vue'
 import type { SetLog } from '@/domain/types'
 import type { CategoryConfig } from '@/domain/categories'
 import { setLabels } from '@/domain/setNouns'
+import { UNCHANGED_SET, type SetTargetChange } from '@/domain/exerciseDefaults'
 import AppButton from '@/components/ui/AppButton.vue'
 import CheckableRow from './CheckableRow.vue'
 import SetFields from './SetFields.vue'
 
-const props = defineProps<{ set: SetLog; index: number; config: CategoryConfig }>()
+const props = withDefaults(defineProps<{ set: SetLog; index: number; config: CategoryConfig; changes?: SetTargetChange }>(), {
+  changes: () => UNCHANGED_SET,
+})
 defineEmits<{ update: [patch: Partial<SetLog>]; remove: [] }>()
 
 const number = computed(() => props.index + 1)
@@ -23,7 +26,7 @@ const labels = computed(() => setLabels(props.config.setNoun, props.config.repsL
     :label="labels.done"
     @update:done="$emit('update', { done: $event })"
   >
-    <SetFields :set="set" :number="number" :config="config" @update="$emit('update', $event)" />
+    <SetFields :set="set" :number="number" :config="config" :changes="changes" @update="$emit('update', $event)" />
     <template #actions>
       <AppButton size="sm" variant="ghost" icon="close" icon-only :label="labels.remove" @click="$emit('remove')" />
     </template>

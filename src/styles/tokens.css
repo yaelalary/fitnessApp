@@ -41,6 +41,7 @@
   --thumb-size-lg: 14rem;
   --mascot-size: 5.5rem;
   --mascot-size-sm: 3.5rem;
+  --changed-dot-size: 0.625rem;
   --tour-card-width: 26rem;
   --image-ratio-wide: 3 / 2;
   --scroll-fade-size: var(--space-7);

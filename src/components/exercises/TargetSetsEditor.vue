@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { ExerciseTargets, SetTarget } from '@/domain/types'
 import type { CategoryConfig } from '@/domain/categories'
 import { setLabels, setNounTitle } from '@/domain/setNouns'
+import { anySetChange, NO_TARGET_CHANGES, setChangeAt, type TargetChanges } from '@/domain/exerciseDefaults'
 import {
   appendTargetSet,
   hasIdenticalSets,
@@ -20,7 +21,9 @@ import SetFields from '@/components/sessions/SetFields.vue'
 
 const MAX_SETS = 20
 
-const props = defineProps<{ targets: ExerciseTargets; config: CategoryConfig }>()
+const props = withDefaults(defineProps<{ targets: ExerciseTargets; config: CategoryConfig; changes?: TargetChanges }>(), {
+  changes: () => NO_TARGET_CHANGES,
+})
 const emit = defineEmits<{ 'update:targets': [targets: ExerciseTargets] }>()
 
 const sets = computed(() => targetSets(props.targets))
@@ -37,9 +40,12 @@ const rows = computed(() =>
     index,
     number: index + 1,
     removeLabel: setLabels(props.config.setNoun, props.config.repsLabel, index + 1).remove,
+    changes: setChangeAt(props.changes, index),
   })),
 )
 const canRemove = computed(() => sets.value.length > 1)
+const repeatedChanges = computed(() => anySetChange(props.changes))
+const countChanged = computed(() => props.changes.setCount)
 
 function replace(next: SetTarget[]) {
   emit('update:targets', withTargetSets(props.targets, next))
@@ -58,7 +64,7 @@ function patchRepeated(patch: Partial<SetTarget>) {
 <template>
   <div class="stack">
     <CheckableRow v-if="repeat" :checkable="false" marker="×" :label="addLabel">
-      <SetFields :set="repeatedSet" :number="1" :config="config" require-reps @update="patchRepeated" />
+      <SetFields :set="repeatedSet" :number="1" :config="config" :changes="repeatedChanges" require-reps @update="patchRepeated" />
     </CheckableRow>
     <ol v-else class="stack">
       <CheckableRow v-for="row in rows" :key="row.index" tag="li" :checkable="false" :marker="String(row.number)" :label="addLabel">
@@ -66,6 +72,7 @@ function patchRepeated(patch: Partial<SetTarget>) {
           :set="row.set"
           :number="row.number"
           :config="config"
+          :changes="row.changes"
           require-reps
           @update="replace(patchTargetSetAt(sets, row.index, $event))"
         />
@@ -83,6 +90,7 @@ function patchRepeated(patch: Partial<SetTarget>) {
         :unit="countUnit"
         :min="1"
         :max="MAX_SETS"
+        :changed="countChanged"
         :model-value="sets.length"
         @update:model-value="replace(repeatSet(repeatedSet, $event))"
       />

@@ -26,7 +26,11 @@ defineEmits<{
       <span class="numeric step">{{ index + 1 }}</span>
       <DragHandle :item-label="exercise.name" @move="$emit('move', $event)" />
     </ExerciseSummary>
-    <TargetsEditor :targets="item.targets" :category="exercise.category" :settings="exercise.settings" @update:targets="$emit('update:targets', $event)" />
+    <TargetsEditor
+      :targets="item.targets"
+      :category="exercise.category"
+      :settings="exercise.settings"
+      :changes="exerciseUpdate.changes" @update:targets="$emit('update:targets', $event)" />
     <ExerciseNoteField :exercise="exercise" />
     <NoteField
       :model-value="item.notes"

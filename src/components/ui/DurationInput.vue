@@ -7,9 +7,10 @@ const MAX_MINUTES = 300
 const MAX_SECONDS = 59
 const SECONDS_STEP = 5
 
-const props = withDefaults(defineProps<{ modelValue: number; label: string; id?: string; compact?: boolean }>(), {
+const props = withDefaults(defineProps<{ modelValue: number; label: string; id?: string; compact?: boolean; changed?: boolean }>(), {
   id: undefined,
   compact: false,
+  changed: false,
 })
 const emit = defineEmits<{ 'update:modelValue': [minutes: number] }>()
 
@@ -29,6 +30,7 @@ function setSeconds(seconds: number) {
     <NumberStepper
       :id="id"
       :compact="compact"
+      :changed="changed"
       :label="`${label} (minutes)`"
       unit="min"
       :max="MAX_MINUTES"
@@ -37,6 +39,7 @@ function setSeconds(seconds: number) {
     />
     <NumberStepper
       :compact="compact"
+      :changed="changed"
       :label="`${label} (secondes)`"
       unit="s"
       :step="SECONDS_STEP"

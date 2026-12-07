@@ -1,6 +1,6 @@
-import type { Exercise, ExerciseTargets, SessionEntry } from './types'
+import type { Exercise, ExerciseTargets, Interval, SessionEntry, SetTarget } from './types'
 import { categoryOf } from './categories'
-import { CARDIO_SETTING_ORDER } from './cardioSettings'
+import { CARDIO_SETTING_ORDER, type CardioSettingId } from './cardioSettings'
 import { createInterval, settingsUsedIn, targetIntervals, withTargetIntervals } from './intervals'
 import { targetSets, withTargetSets } from './setTargets'
 import { isSameData } from './collections'
@@ -24,6 +24,66 @@ function targetsSignature(targets: ExerciseTargets, exercise: Exercise): unknown
 
 export function hasSameTargets(exercise: Exercise, targets: ExerciseTargets): boolean {
   return isSameData(targetsSignature(exercise.defaults, exercise), targetsSignature(targets, exercise))
+}
+
+export interface SetTargetChange {
+  reps: boolean
+  weightKg: boolean
+}
+
+export interface IntervalChange {
+  durationMinutes: boolean
+  values: Partial<Record<CardioSettingId, boolean>>
+}
+
+export interface TargetChanges {
+  setCount: boolean
+  sets: SetTargetChange[]
+  restSeconds: boolean
+  intervals: IntervalChange[]
+}
+
+export const UNCHANGED_SET: SetTargetChange = { reps: false, weightKg: false }
+export const UNCHANGED_INTERVAL: IntervalChange = { durationMinutes: false, values: {} }
+export const NO_TARGET_CHANGES: TargetChanges = { setCount: false, sets: [], restSeconds: false, intervals: [] }
+
+function setChange(before: SetTarget | undefined, after: SetTarget): SetTargetChange {
+  return { reps: before?.reps !== after.reps, weightKg: before?.weightKg !== after.weightKg }
+}
+
+function intervalChange(before: Interval | undefined, after: Interval): IntervalChange {
+  const settings = new Set([...Object.keys(before?.values ?? {}), ...Object.keys(after.values)]) as Set<CardioSettingId>
+  const values = Object.fromEntries(
+    [...settings].map((id) => [id, (before?.values[id] ?? 0) !== (after.values[id] ?? 0)]),
+  ) as Partial<Record<CardioSettingId, boolean>>
+  return { durationMinutes: before?.durationMinutes !== after.durationMinutes, values }
+}
+
+export function targetChanges(exercise: Exercise, targets: ExerciseTargets): TargetChanges {
+  const setsBefore = targetSets(exercise.defaults)
+  const setsAfter = targetSets(targets)
+  const intervalsBefore = targetIntervals(exercise.defaults)
+  return {
+    setCount: setsBefore.length !== setsAfter.length,
+    sets: setsAfter.map((set, index) => setChange(setsBefore[index], set)),
+    restSeconds: exercise.defaults.restSeconds !== targets.restSeconds,
+    intervals: targetIntervals(targets).map((interval, index) => intervalChange(intervalsBefore[index], interval)),
+  }
+}
+
+export function setChangeAt(changes: TargetChanges, index: number): SetTargetChange {
+  return changes.sets[index] ?? UNCHANGED_SET
+}
+
+export function intervalChangeAt(changes: TargetChanges, index: number): IntervalChange {
+  return changes.intervals[index] ?? UNCHANGED_INTERVAL
+}
+
+export function anySetChange(changes: TargetChanges): SetTargetChange {
+  return {
+    reps: changes.sets.some((set) => set.reps),
+    weightKg: changes.sets.some((set) => set.weightKg),
+  }
 }
 
 export function applyTargetsToExercise(exercise: Exercise, targets: ExerciseTargets): Exercise {

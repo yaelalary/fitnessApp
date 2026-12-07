@@ -5,7 +5,7 @@ import type { Exercise, Routine, RoutineItem } from '@/domain/types'
 import { createRoutine, createRoutineItem, duplicateRoutine, validateRoutine, type RoutineField } from '@/domain/routines'
 import { cloneData, findById, isSameData, moveItem, removeById } from '@/domain/collections'
 import { exerciseImageSrc } from '@/domain/images'
-import { hasSameTargets } from '@/domain/exerciseDefaults'
+import { hasSameTargets, targetChanges } from '@/domain/exerciseDefaults'
 import { hasErrors, type ValidationErrors } from '@/domain/validation'
 import { useWorkoutStore } from '@/stores/workout'
 import { useAsyncAction } from '@/composables/useAsyncAction'
@@ -49,7 +49,11 @@ const rows = computed(() =>
   draft.value.items.flatMap((item, index) => {
     const exercise = workout.exercisesById.get(item.exerciseId)
     if (!exercise) return []
-    const exerciseUpdate = { upToDate: hasSameTargets(exercise, item.targets), ...exerciseDefaults.stateOf(item.id) }
+    const exerciseUpdate = {
+      upToDate: hasSameTargets(exercise, item.targets),
+      changes: targetChanges(exercise, item.targets),
+      ...exerciseDefaults.stateOf(item.id),
+    }
     return [{ item, index, exercise, imageSrc: exerciseImageSrc(exercise, workout.images), exerciseUpdate }]
   }),
 )

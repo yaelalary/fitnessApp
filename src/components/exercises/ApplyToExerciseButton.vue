@@ -1,6 +1,9 @@
 <script lang="ts">
+import type { TargetChanges } from '@/domain/exerciseDefaults'
+
 export interface ExerciseUpdateProps {
   upToDate: boolean
+  changes: TargetChanges
   busy: boolean
   error: string
 }

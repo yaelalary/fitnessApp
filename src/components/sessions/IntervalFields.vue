@@ -2,12 +2,17 @@
 import { computed } from 'vue'
 import type { Interval } from '@/domain/types'
 import { CARDIO_SETTINGS, type CardioSettingId } from '@/domain/cardioSettings'
+import { UNCHANGED_INTERVAL, type IntervalChange } from '@/domain/exerciseDefaults'
 import DurationInput from '@/components/ui/DurationInput.vue'
 import NumberStepper from '@/components/ui/NumberStepper.vue'
 
-const props = withDefaults(defineProps<{ interval: Interval; number: number; settings: CardioSettingId[]; compact?: boolean }>(), {
-  compact: true,
-})
+const props = withDefaults(
+  defineProps<{ interval: Interval; number: number; settings: CardioSettingId[]; compact?: boolean; changes?: IntervalChange }>(),
+  {
+    compact: true,
+    changes: () => UNCHANGED_INTERVAL,
+  },
+)
 const emit = defineEmits<{ update: [patch: Partial<Interval>] }>()
 
 const fields = computed(() =>
@@ -15,6 +20,7 @@ const fields = computed(() =>
     ...CARDIO_SETTINGS[id],
     value: props.interval.values[id] ?? 0,
     label: `${CARDIO_SETTINGS[id].label.toLowerCase()} palier ${props.number}`,
+    changed: props.changes.values[id] === true,
   })),
 )
 
@@ -28,6 +34,7 @@ function setSetting(setting: CardioSettingId, value: number) {
     <DurationInput
       class="interval__duration"
       :compact="compact"
+      :changed="changes.durationMinutes"
       :label="`la durée palier ${number}`"
       :model-value="interval.durationMinutes"
       @update:model-value="emit('update', { durationMinutes: $event })"
@@ -40,6 +47,7 @@ function setSetting(setting: CardioSettingId, value: number) {
       :unit="field.unit"
       :step="field.step"
       :max="field.max"
+      :changed="field.changed"
       :model-value="field.value"
       @update:model-value="setSetting(field.id, $event)"
     />

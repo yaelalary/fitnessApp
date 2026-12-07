@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Exercise, SessionEntry } from '@/domain/types'
-import { hasSameTargets, targetsFromEntry } from '@/domain/exerciseDefaults'
+import { hasSameTargets, targetChanges, targetsFromEntry } from '@/domain/exerciseDefaults'
 import { currentEntryIds, exerciseFromEntry, hasPendingEntries } from '@/domain/sessions'
 import { exercisesMissingFromRoutine } from '@/domain/routines'
 import { findById } from '@/domain/collections'
@@ -57,8 +57,9 @@ function updateRoutine() {
 function exerciseUpdateFor(entry: SessionEntry) {
   const exercise = workout.exercisesById.get(entry.exerciseId)
   if (!exercise) return null
-  const upToDate = hasSameTargets(exercise, targetsFromEntry(entry, exercise.defaults))
-  return { upToDate, ...exerciseDefaults.stateOf(entry.id) }
+  const targets = targetsFromEntry(entry, exercise.defaults)
+  const upToDate = hasSameTargets(exercise, targets)
+  return { upToDate, changes: targetChanges(exercise, targets), ...exerciseDefaults.stateOf(entry.id) }
 }
 
 function applyToExercise(entry: SessionEntry) {

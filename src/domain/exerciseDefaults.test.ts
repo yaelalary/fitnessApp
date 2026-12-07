@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise } from './types'
-import { applyTargetsToExercise, hasSameTargets, targetsFromEntry } from './exerciseDefaults'
+import { anySetChange, applyTargetsToExercise, hasSameTargets, intervalChangeAt, setChangeAt, targetChanges, targetsFromEntry } from './exerciseDefaults'
 import { createExercise } from './exercises'
 import { createEntry, updateSet } from './sessions'
 import { targetSets, withTargetSets } from './setTargets'
@@ -60,5 +60,49 @@ describe('mettre à jour l’exercice depuis le parcours', () => {
     ])
     expect(hasSameTargets(press, changed)).toBe(false)
     expect(hasSameTargets(applyTargetsToExercise(press, changed), changed)).toBe(true)
+  })
+})
+
+describe('champs modifiés par rapport à l’exercice', () => {
+  it('ne signale aucun champ tant que rien n’a changé', () => {
+    const changes = targetChanges(press, targetsFromEntry(createEntry(press, press.defaults, null), press.defaults))
+    expect(changes.sets.every((set) => !set.reps && !set.weightKg)).toBe(true)
+    expect(changes.restSeconds).toBe(false)
+    expect(changes.setCount).toBe(false)
+  })
+
+  it('signale précisément la charge, les répétitions et la récup modifiées', () => {
+    let entry = createEntry(press, press.defaults, null)
+    entry = updateSet(entry, 1, { weightKg: 45 })
+    entry = updateSet(entry, 2, { reps: 8 })
+    entry = { ...entry, restSeconds: 120 }
+    const changes = targetChanges(press, targetsFromEntry(entry, press.defaults))
+    expect(changes.sets).toEqual([
+      { reps: false, weightKg: false },
+      { reps: false, weightKg: true },
+      { reps: true, weightKg: false },
+    ])
+    expect(changes.restSeconds).toBe(true)
+    expect(anySetChange(changes)).toEqual({ reps: true, weightKg: true })
+  })
+
+  it('signale une série ajoutée comme entièrement nouvelle, et le changement du nombre de séries', () => {
+    const fourSets = withTargetSets(press.defaults, [...targetSets(press.defaults), { reps: 10, weightKg: 40 }])
+    const changes = targetChanges(press, fourSets)
+    expect(changes.setCount).toBe(true)
+    expect(setChangeAt(changes, 3)).toEqual({ reps: true, weightKg: true })
+    expect(setChangeAt(changes, 9)).toEqual({ reps: false, weightKg: false })
+  })
+
+  it('signale la durée et les réglages modifiés d’un palier de cardio', () => {
+    const bike: Exercise = {
+      ...createExercise('cardio'),
+      settings: ['speed', 'incline'],
+      defaults: { sets: 0, reps: 0, weightKg: 0, restSeconds: 0, durationMinutes: 0, intervals: [{ durationMinutes: 10, values: { speed: 8, incline: 2 }, done: false }] },
+    }
+    let entry = createEntry(bike, bike.defaults, null)
+    entry = updateInterval(entry, 0, { values: { speed: 9, incline: 2 } })
+    const change = intervalChangeAt(targetChanges(bike, targetsFromEntry(entry, bike.defaults)), 0)
+    expect(change).toEqual({ durationMinutes: false, values: { speed: true, incline: false } })
   })
 })

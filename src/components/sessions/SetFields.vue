@@ -3,11 +3,16 @@ import { computed } from 'vue'
 import type { SetTarget } from '@/domain/types'
 import { WEIGHT_STEP_KG, type CategoryConfig } from '@/domain/categories'
 import { setLabels } from '@/domain/setNouns'
+import { UNCHANGED_SET, type SetTargetChange } from '@/domain/exerciseDefaults'
 import NumberStepper from '@/components/ui/NumberStepper.vue'
 
-const props = withDefaults(defineProps<{ set: SetTarget; number: number; config: CategoryConfig; requireReps?: boolean }>(), {
-  requireReps: false,
-})
+const props = withDefaults(
+  defineProps<{ set: SetTarget; number: number; config: CategoryConfig; requireReps?: boolean; changes?: SetTargetChange }>(),
+  {
+    requireReps: false,
+    changes: () => UNCHANGED_SET,
+  },
+)
 const emit = defineEmits<{ update: [patch: Partial<SetTarget>] }>()
 
 const labels = computed(() => setLabels(props.config.setNoun, props.config.repsLabel, props.number))
@@ -22,6 +27,7 @@ const minReps = computed(() => (props.requireReps && !props.config.repsOptional 
       :unit="config.repsUnit"
       :min="minReps"
       :max="600"
+      :changed="changes.reps"
       :model-value="set.reps"
       @update:model-value="emit('update', { reps: $event })"
     />
@@ -32,6 +38,7 @@ const minReps = computed(() => (props.requireReps && !props.config.repsOptional 
       unit="kg"
       :step="WEIGHT_STEP_KG"
       :max="1000"
+      :changed="changes.weightKg"
       :model-value="set.weightKg"
       @update:model-value="emit('update', { weightKg: $event })"
     />

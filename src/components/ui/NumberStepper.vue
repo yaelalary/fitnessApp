@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppButton from './AppButton.vue'
+import ChangedDot from './ChangedDot.vue'
 import { clamp, roundTo, toSafeNumber } from '@/domain/numbers'
 
 const props = withDefaults(
@@ -15,8 +16,9 @@ const props = withDefaults(
     describedBy?: string
     invalid?: 'true'
     compact?: boolean
+    changed?: boolean
   }>(),
-  { compact: false, step: 1, min: 0, max: 9999, unit: '', id: undefined, describedBy: undefined, invalid: undefined },
+  { compact: false, changed: false, step: 1, min: 0, max: 9999, unit: '', id: undefined, describedBy: undefined, invalid: undefined },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
@@ -74,11 +76,13 @@ function onInput(event: Event) {
       :disabled="!canIncrease"
       @click="commit(modelValue + step)"
     />
+    <ChangedDot v-if="changed" />
   </div>
 </template>
 
 <style scoped>
 .stepper {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-1);

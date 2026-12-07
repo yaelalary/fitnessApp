@@ -3,7 +3,7 @@ import { REST_STEP_SECONDS } from '@/domain/categories'
 import FormField from '@/components/ui/FormField.vue'
 import NumberStepper from '@/components/ui/NumberStepper.vue'
 
-withDefaults(defineProps<{ modelValue: number; error?: string }>(), { error: '' })
+withDefaults(defineProps<{ modelValue: number; error?: string; changed?: boolean }>(), { error: '', changed: false })
 const emit = defineEmits<{ 'update:modelValue': [seconds: number] }>()
 </script>
 
@@ -18,6 +18,7 @@ const emit = defineEmits<{ 'update:modelValue': [seconds: number] }>()
         unit="s"
         :step="REST_STEP_SECONDS"
         :max="900"
+        :changed="changed"
         :model-value="modelValue"
         @update:model-value="emit('update:modelValue', $event)"
       />
