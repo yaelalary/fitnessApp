@@ -41,9 +41,8 @@ const DEMO_TARGETS = { sets: 3, reps: 10, weightKg: 60, restSeconds: 90, duratio
 
 export function createTourDemo(): TourDemo {
   const exercise: Exercise = { ...createExercise('strength'), id: 'visite-exercice', name: 'Presse à cuisses', defaults: DEMO_TARGETS }
-  const fresh = createEntry(exercise, DEMO_TARGETS, null)
-  const previous = { ...fresh, sets: fresh.sets.map((set) => ({ ...set, weightKg: 55, done: true })) }
-  const started = createEntry(exercise, DEMO_TARGETS, previous)
+  const started = createEntry(exercise, DEMO_TARGETS)
+  const previous = { ...started, sets: started.sets.map((set) => ({ ...set, weightKg: 55, done: true })) }
   const entry = { ...started, sets: started.sets.map((set, index) => ({ ...set, done: index === 0 })) }
   return { exercise, entry, previous }
 }

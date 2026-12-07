@@ -78,7 +78,7 @@ describe('finishedSessions', () => {
 })
 
 describe('createSessionFromRoutine', () => {
-  const session = createSessionFromRoutine(routine, exercisesById, history, '2026-11-22')
+  const session = createSessionFromRoutine(routine, exercisesById, '2026-11-22')
 
   it('reprend l’ordre du parcours et ignore les exercices supprimés', () => {
     expect(session.entries.map((entry) => entry.exerciseId)).toEqual(['bike', 'press'])
@@ -86,15 +86,14 @@ describe('createSessionFromRoutine', () => {
     expect(session.date).toBe('2026-11-22')
   })
 
-  it('pré-remplit les charges de la dernière séance, sur le nombre de séries du parcours', () => {
+  it('part des valeurs de l’exercice, et non de la dernière séance ou d’un ancien réglage du parcours', () => {
     const pressEntry = session.entries[1]
     expect(pressEntry.sets).toEqual([
-      { reps: 10, weightKg: 40, done: false },
-      { reps: 8, weightKg: 45, done: false },
-      { reps: 8, weightKg: 45, done: false },
-      { reps: 8, weightKg: 45, done: false },
+      { reps: 10, weightKg: 0, done: false },
+      { reps: 10, weightKg: 0, done: false },
+      { reps: 10, weightKg: 0, done: false },
     ])
-    expect(pressEntry.restSeconds).toBe(120)
+    expect(pressEntry.restSeconds).toBe(90)
   })
 
   it('pré-remplit la note de séance avec celle du parcours, sans reprendre celle de la dernière séance', () => {
@@ -111,7 +110,7 @@ describe('charge par défaut', () => {
   it('pré-remplit les séries avec la charge de l’exercice quand il n’y a pas d’historique', () => {
     const heavy = { ...press, defaults: { ...press.defaults, weightKg: 50 } }
     const single: Routine = { ...routine, items: [{ id: 'i', exerciseId: 'press', targets: heavy.defaults, notes: '' }] }
-    const session = createSessionFromRoutine(single, new Map([['press', heavy]]), [], '2026-11-22')
+    const session = createSessionFromRoutine(single, new Map([['press', heavy]]), '2026-11-22')
     expect(session.entries[0].sets.map((set) => set.weightKg)).toEqual([50, 50, 50])
   })
 })
@@ -138,7 +137,7 @@ describe('édition des séries', () => {
 })
 
 describe('tout cocher', () => {
-  const session = createSessionFromRoutine(routine, exercisesById, history, '2026-11-22')
+  const session = createSessionFromRoutine(routine, exercisesById, '2026-11-22')
 
   it('signale les séries restant à cocher', () => {
     expect(hasPendingEntries(session)).toBe(true)
@@ -178,12 +177,22 @@ describe('tout cocher', () => {
 
 describe('describePerformance', () => {
   it('résume séries et charges', () => {
-    expect(describePerformance(history[0].entries[0])).toBe('10 × 40 kg, 8 × 45 kg')
+    expect(describePerformance(history[0].entries[0])).toBe('10 × 40 kg, 8 × 45 kg · récup 1 min 30')
   })
 
   it('résume le cardio en durée et distance', () => {
     const cardio = { ...history[0].entries[0], category: 'cardio' as const, sets: [], durationMinutes: 25, distanceKm: 4.5 }
     expect(describePerformance(cardio)).toBe('25 min · 4,5 km')
+  })
+
+  it('regroupe les séries identiques comme la référence de l’exercice', () => {
+    const sets = [10, 10, 10].map((reps) => ({ reps, weightKg: 20, done: true }))
+    expect(describePerformance({ ...history[0].entries[0], sets, restSeconds: 0 })).toBe('3 × 10 · 20 kg')
+  })
+
+  it('indique la récupération, comme la référence de l’exercice', () => {
+    const sets = [10, 10, 10].map((reps) => ({ reps, weightKg: 20, done: true }))
+    expect(describePerformance({ ...history[0].entries[0], sets, restSeconds: 90 })).toBe('3 × 10 · 20 kg · récup 1 min 30')
   })
 })
 

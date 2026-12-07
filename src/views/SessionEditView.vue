@@ -8,6 +8,7 @@ import { exercisesMissingFromRoutine } from '@/domain/routines'
 import { findById } from '@/domain/collections'
 import { exerciseImageSrc } from '@/domain/images'
 import { formatLongDate } from '@/domain/dates'
+import { describeTargets } from '@/domain/exercises'
 import { useWorkoutStore } from '@/stores/workout'
 import { useAsyncAction } from '@/composables/useAsyncAction'
 import { useSessionEditor } from '@/composables/useSessionEditor'
@@ -16,6 +17,7 @@ import { useExerciseDefaultsUpdate } from '@/composables/useExerciseDefaultsUpda
 import { useScrollToFocusedEntry } from '@/composables/useScrollToFocusedEntry'
 import AppButton from '@/components/ui/AppButton.vue'
 import ConfirmActionDialog from '@/components/ui/ConfirmActionDialog.vue'
+import ExerciseUpdateDialog from '@/components/exercises/ExerciseUpdateDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import FormField from '@/components/ui/FormField.vue'
@@ -35,7 +37,8 @@ const { session, saved, hasUnsavedChanges } = editor
 const { busy, error, run } = useAsyncAction()
 const pickerOpen = ref(false)
 const confirm = useConfirm()
-const exerciseDefaults = useExerciseDefaultsUpdate()
+const exerciseDefaults = useExerciseDefaultsUpdate('session')
+const { dialog: updateDialog, respond: respondToUpdate } = exerciseDefaults
 const routineUpdate = useAsyncAction()
 useScrollToFocusedEntry()
 
@@ -71,7 +74,8 @@ const subtitle = computed(() => (session.value ? formatLongDate(session.value.da
 const currentIds = computed(() => (session.value && !saved.value ? currentEntryIds(session.value) : new Set<string>()))
 const rows = computed(() =>
   (session.value?.entries ?? []).map((entry, index) => {
-    const exercise = workout.exercisesById.get(entry.exerciseId) ?? exerciseFromEntry(entry)
+    const known = workout.exercisesById.get(entry.exerciseId)
+    const exercise = known ?? exerciseFromEntry(entry)
     return {
       entry,
       index,
@@ -80,6 +84,7 @@ const rows = computed(() =>
       previous: editor.previousEntryFor(entry.exerciseId),
       exerciseUpdate: exerciseUpdateFor(entry),
       current: currentIds.value.has(entry.id),
+      reference: known ? describeTargets(known.defaults, known.category) : '',
     }
   }),
 )
@@ -198,6 +203,7 @@ async function remove() {
             :previous="row.previous"
             :exercise-update="row.exerciseUpdate"
             :current="row.current"
+            :reference="row.reference"
             @update="editor.updateEntry"
             @move="moveBy(row, $event)"
             @remove="editor.removeEntry(row.entry.id)"
@@ -243,5 +249,6 @@ async function remove() {
     />
 
     <ConfirmActionDialog :request="confirm.request.value" @respond="confirm.respond" />
+    <ExerciseUpdateDialog :open="updateDialog.open" :message="updateDialog.message" @respond="respondToUpdate" />
   </div>
 </template>

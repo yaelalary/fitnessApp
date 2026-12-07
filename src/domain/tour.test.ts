@@ -26,7 +26,8 @@ describe('createTourDemo', () => {
   it('prépare un exercice d’exemple avec la première série cochée et la dernière séance', () => {
     const demo = createTourDemo()
     expect(demo.entry.sets.map((set) => set.done)).toEqual([true, false, false])
-    expect(demo.entry.sets[0].weightKg).toBe(55)
+    expect(demo.entry.sets[0].weightKg).toBe(60)
+    expect(demo.previous.sets[0].weightKg).toBe(55)
     expect(demo.previous.sets.every((set) => set.done)).toBe(true)
     expect(demo.entry.restSeconds).toBe(90)
   })

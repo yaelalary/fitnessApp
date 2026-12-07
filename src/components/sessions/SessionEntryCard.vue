@@ -30,6 +30,7 @@ const props = defineProps<{
   previous: SessionEntry | null
   exerciseUpdate?: ExerciseUpdateProps | null
   current?: boolean
+  reference?: string
 }>()
 
 const emit = defineEmits<{ update: [entry: SessionEntry]; move: [offset: -1 | 1]; remove: []; 'apply-to-exercise': [] }>()
@@ -64,7 +65,10 @@ function patchSet(index: number, changes: Partial<SetLog>) {
     <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable hide-equipment>
       <DragHandle :item-label="exercise.name" @move="emit('move', $event)" />
     </ExerciseSummary>
-    <p v-if="previousSummary" class="small muted">Dernière fois : {{ previousSummary }}</p>
+    <div v-if="reference || previousSummary">
+      <p v-if="reference" class="small muted">Référence : {{ reference }}</p>
+      <p v-if="previousSummary" class="small muted">Dernière fois : {{ previousSummary }}</p>
+    </div>
     <div v-if="movement">
       <AppButton size="sm" variant="ghost" icon="play" @click="demoOpen = true">Voir le mouvement</AppButton>
       <MovementDialog :open="demoOpen" :movement="movement" :title="exercise.name" @close="demoOpen = false" />

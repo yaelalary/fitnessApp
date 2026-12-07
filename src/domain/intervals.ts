@@ -67,8 +67,8 @@ export function withTargetIntervals(targets: ExerciseTargets, intervals: Interva
   return { ...targets, intervals, durationMinutes: totalDuration(intervals) }
 }
 
-export function startingIntervals(exercise: Exercise, previous: readonly Interval[], targets: ExerciseTargets): Interval[] {
-  const source = previous.length > 0 ? previous : targetIntervals(targets)
+export function startingIntervals(exercise: Exercise, targets: ExerciseTargets): Interval[] {
+  const source = targetIntervals(targets)
   const base = source.map((interval) => createInterval(interval.durationMinutes, interval.values))
   const used = settingsUsedIn(source)
   return applySettings(

@@ -50,8 +50,7 @@ export function useSessionEditor(sessionId: string) {
 
   function addExercise(exercise: Exercise) {
     if (!session.value) return
-    const previous = findLastEntry(workout.sessions, exercise.id, sessionId)
-    update({ entries: [...session.value.entries, createEntry(exercise, exercise.defaults, previous)] })
+    update({ entries: [...session.value.entries, createEntry(exercise, exercise.defaults)] })
   }
 
   function previousEntryFor(exerciseId: string): SessionEntry | null {

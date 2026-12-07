@@ -11,16 +11,18 @@ export const useSettingsStore = defineStore('settings', () => {
   const activeProfileId = ref<string | null>(initial.activeProfileId)
   const handedness = ref<Handedness>(initial.handedness)
   const onboardedProfileIds = ref<string[]>(initial.onboardedProfileIds)
+  const confirmExerciseUpdate = ref(initial.confirmExerciseUpdate)
 
   const isGistConnected = computed(() => gistId.value.trim() !== '' && token.value.trim() !== '')
 
-  watch([gistId, token, activeProfileId, handedness, onboardedProfileIds], () => {
+  watch([gistId, token, activeProfileId, handedness, onboardedProfileIds, confirmExerciseUpdate], () => {
     saveSettings({
       gistId: gistId.value,
       token: token.value,
       activeProfileId: activeProfileId.value,
       handedness: handedness.value,
       onboardedProfileIds: onboardedProfileIds.value,
+      confirmExerciseUpdate: confirmExerciseUpdate.value,
     })
   })
 
@@ -42,6 +44,10 @@ export const useSettingsStore = defineStore('settings', () => {
     handedness.value = next
   }
 
+  function setConfirmExerciseUpdate(next: boolean) {
+    confirmExerciseUpdate.value = next
+  }
+
   function markOnboarded(profileId: string) {
     onboardedProfileIds.value = withOnboardedProfile(onboardedProfileIds.value, profileId)
   }
@@ -52,11 +58,13 @@ export const useSettingsStore = defineStore('settings', () => {
     activeProfileId,
     handedness,
     onboardedProfileIds,
+    confirmExerciseUpdate,
     isGistConnected,
     setConnection,
     clearConnection,
     setActiveProfile,
     setHandedness,
     markOnboarded,
+    setConfirmExerciseUpdate,
   }
 })

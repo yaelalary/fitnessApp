@@ -35,7 +35,10 @@ const buttons = computed(() => {
 
 <template>
   <AppDialog :open="open" :title="title" @close="emit('close')">
-    <p>{{ message }}</p>
+    <div class="stack">
+      <p>{{ message }}</p>
+      <slot />
+    </div>
     <template #footer>
       <div class="confirm__actions">
         <AppButton

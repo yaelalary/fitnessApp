@@ -49,7 +49,7 @@ describe('vocabulaire des séries', () => {
       ],
     } as SessionEntry
     expect(describePerformance(entry)).toBe('2 maintiens')
-    expect(describePerformance({ ...entry, sets: [{ reps: 30, weightKg: 0, done: true }] })).toBe('30 s')
+    expect(describePerformance({ ...entry, sets: [{ reps: 30, weightKg: 0, done: true }] })).toBe('1 × 30 s')
   })
 })
 

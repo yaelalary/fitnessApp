@@ -9,27 +9,19 @@ import { normalizeProfile, normalizeSession } from './profiles'
 const treadmill: Exercise = { ...createExercise('cardio'), id: 'tapis', name: 'Tapis', settings: ['speed', 'incline'] }
 
 function entryWith(intervals = [createInterval(5, { speed: 8, incline: 1 }), createInterval(10, { speed: 11, incline: 3 })]): SessionEntry {
-  return { ...createEntry(treadmill, treadmill.defaults, null), intervals, durationMinutes: 15 }
+  return { ...createEntry(treadmill, treadmill.defaults), intervals, durationMinutes: 15 }
 }
 
 describe('paliers', () => {
   it('démarre avec un palier à la durée cible', () => {
-    const entry = createEntry(treadmill, treadmill.defaults, null)
+    const entry = createEntry(treadmill, treadmill.defaults)
     expect(entry.intervals).toEqual([{ durationMinutes: 20, values: { speed: 0, incline: 0 }, done: false }])
     expect(entry.durationMinutes).toBe(20)
   })
 
-  it('reprend les paliers de la dernière fois, décochés', () => {
-    const previous = { ...entryWith(), intervals: entryWith().intervals.map((interval) => ({ ...interval, done: true })) }
-    const entry = createEntry(treadmill, treadmill.defaults, previous)
-    expect(entry.intervals.map((interval) => interval.values)).toEqual([{ speed: 8, incline: 1 }, { speed: 11, incline: 3 }])
-    expect(entry.intervals.every((interval) => !interval.done)).toBe(true)
-    expect(entry.durationMinutes).toBe(15)
-  })
-
   it('n’ajoute pas de palier à un exercice de musculation', () => {
     const press = { ...createExercise('strength'), id: 'press' }
-    expect(createEntry(press, press.defaults, null).intervals).toEqual([])
+    expect(createEntry(press, press.defaults).intervals).toEqual([])
   })
 
   it('ajoute un palier en copiant le précédent et recalcule la durée totale', () => {
@@ -55,9 +47,9 @@ describe('paliers', () => {
 })
 
 describe('réglages des paliers', () => {
-  it('ajoute les réglages de la fiche à ceux repris de la dernière fois', () => {
-    const previous = entryWith([createInterval(5, { cadence: 160 })])
-    const entry = createEntry(treadmill, treadmill.defaults, previous)
+  it('ajoute les réglages de la fiche à ceux déjà notés sur ses paliers', () => {
+    const withCadence = { ...treadmill, defaults: withTargetIntervals(treadmill.defaults, [createInterval(5, { cadence: 160 })]) }
+    const entry = createEntry(withCadence, withCadence.defaults)
     expect(entry.intervals[0].values).toEqual({ speed: 0, incline: 0, cadence: 160 })
     expect(settingsUsedIn(entry.intervals)).toEqual(['speed', 'incline', 'cadence'])
   })
@@ -78,7 +70,7 @@ describe('réglages des paliers', () => {
 
   it('permet d’ajouter des réglages à un exercice qui n’en avait pas', () => {
     const bike = { ...createExercise('cardio'), id: 'velo' }
-    const entry = createEntry(bike, bike.defaults, null)
+    const entry = createEntry(bike, bike.defaults)
     expect(settingsUsedIn(entry.intervals)).toEqual([])
     expect(settingsUsedIn(withSettings(entry, ['cadence']).intervals)).toEqual(['cadence'])
   })
@@ -148,16 +140,13 @@ describe('paliers par défaut de la fiche', () => {
   })
 
   it('sert de départ à la première séance', () => {
-    const entry = createEntry(withProgram, withProgram.defaults, null)
+    const entry = createEntry(withProgram, withProgram.defaults)
     expect(entry.intervals.map((interval) => interval.values)).toEqual([{ speed: 8, incline: 1 }, { speed: 11, incline: 3 }])
     expect(entry.durationMinutes).toBe(15)
   })
 
-  it('laisse la dernière séance primer sur la fiche', () => {
-    const previous = entryWith([createInterval(30, { speed: 12, incline: 0 })])
-    expect(createEntry(withProgram, withProgram.defaults, previous).intervals).toEqual([
-      { durationMinutes: 30, values: { speed: 12, incline: 0 }, done: false },
-    ])
+  it('repart de la fiche à chaque séance, quelle que soit la dernière', () => {
+    expect(createEntry(withProgram, withProgram.defaults).intervals.map((interval) => interval.durationMinutes)).toEqual([5, 10])
   })
 
   it('ajoute ou retire un réglage sur tous les paliers de la fiche', () => {

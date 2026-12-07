@@ -1,4 +1,5 @@
 import type { Exercise, Routine, RoutineItem, Session, SessionEntry } from './types'
+import { cloneData } from './collections'
 import { createId } from './ids'
 import { targetsFromEntry } from './exerciseDefaults'
 import { performedEntries } from './sessions'
@@ -17,6 +18,13 @@ export function duplicateRoutine(source: Routine): Routine {
     name: `${source.name} (copie)`,
     items: source.items.map((item) => ({ ...item, id: createId(), targets: { ...item.targets } })),
   }
+}
+
+export function withExerciseTargets(routines: readonly Routine[], exercise: Exercise): Routine[] {
+  return routines.map((routine) => ({
+    ...routine,
+    items: routine.items.map((item) => (item.exerciseId === exercise.id ? { ...item, targets: cloneData(exercise.defaults) } : item)),
+  }))
 }
 
 export function createRoutineItem(exercise: Exercise): RoutineItem {

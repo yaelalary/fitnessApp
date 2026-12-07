@@ -3,10 +3,10 @@ import type { PerformanceSample } from './metrics'
 import { METRICS } from './metrics'
 import { createId } from './ids'
 import { formatDuration, todayIso } from './dates'
-import { categoryOf, formatReps, type TrackingMode } from './categories'
+import { categoryOf, type TrackingMode } from './categories'
 import { countLabel, formatNumber } from './numbers'
 import { SERIES } from './setNouns'
-import { targetSets } from './setTargets'
+import { describeSetsWithRest, targetSets } from './setTargets'
 import { settingsUsedIn, startingIntervals, totalDuration } from './intervals'
 
 export function sortSessionsDesc(sessions: readonly Session[]): Session[] {
@@ -49,37 +49,23 @@ function setsFromTargets(targets: ExerciseTargets): SetLog[] {
   return targetSets(targets).map((set) => ({ reps: set.reps, weightKg: set.weightKg, done: false }))
 }
 
-function setsFromPrevious(previous: SessionEntry, targets: ExerciseTargets): SetLog[] {
-  const count = Math.max(targets.sets, previous.sets.length)
-  return Array.from({ length: count }, (_, index) => {
-    const source = previous.sets[Math.min(index, previous.sets.length - 1)]
-    return { reps: source.reps, weightKg: source.weightKg, done: false }
-  })
-}
-
-function intervalsFor(exercise: Exercise, targets: ExerciseTargets, previous: SessionEntry | null): Interval[] {
+function intervalsFor(exercise: Exercise, targets: ExerciseTargets): Interval[] {
   if (categoryOf(exercise.category).tracking !== 'duration') return []
-  return startingIntervals(exercise, previous?.intervals ?? [], targets)
+  return startingIntervals(exercise, targets)
 }
 
-export function createEntry(
-  exercise: Exercise,
-  targets: ExerciseTargets,
-  previous: SessionEntry | null,
-  sessionNote = '',
-): SessionEntry {
-  const hasPreviousSets = previous !== null && previous.sets.length > 0
-  const intervals = intervalsFor(exercise, targets, previous)
+export function createEntry(exercise: Exercise, targets: ExerciseTargets, sessionNote = ''): SessionEntry {
+  const intervals = intervalsFor(exercise, targets)
   return {
     id: createId(),
     exerciseId: exercise.id,
     exerciseName: exercise.name,
     category: exercise.category,
     restSeconds: targets.restSeconds,
-    sets: hasPreviousSets ? setsFromPrevious(previous, targets) : setsFromTargets(targets),
+    sets: setsFromTargets(targets),
     intervals,
     durationMinutes: intervals.length > 0 ? totalDuration(intervals) : targets.durationMinutes,
-    distanceKm: previous?.distanceKm ?? 0,
+    distanceKm: 0,
     sessionNote: sessionNote.trim(),
     skipped: false,
   }
@@ -102,13 +88,12 @@ export function createEmptySession(date: string = todayIso()): Session {
 export function createSessionFromRoutine(
   routine: Routine,
   exercisesById: ReadonlyMap<string, Exercise>,
-  history: readonly Session[],
   date: string = todayIso(),
 ): Session {
   const entries = routine.items.flatMap((item) => {
     const exercise = exercisesById.get(item.exerciseId)
     if (!exercise) return []
-    return [createEntry(exercise, item.targets, findLastEntry(history, exercise.id), item.notes)]
+    return [createEntry(exercise, exercise.defaults, item.notes)]
   })
   return { id: createId(), date, routineId: routine.id, title: routine.name, notes: '', entries }
 }
@@ -221,15 +206,9 @@ export function describePerformance(entry: SessionEntry): string {
     if (entry.intervals.length > 1) parts.push(countLabel(entry.intervals.length, 'palier'))
     return parts.filter(Boolean).join(' · ')
   }
-  const described = entry.sets
-    .filter((set) => set.reps > 0)
-    .map((set) =>
-      config.usesWeight && set.weightKg > 0 ? `${set.reps} × ${formatNumber(set.weightKg)} kg` : formatReps(config, set.reps),
-    )
-  if (described.length === 0 && config.repsOptional && entry.sets.length > 0) {
-    return countLabel(entry.sets.length, config.setNoun.singular, config.setNoun.plural)
-  }
-  return described.join(', ')
+  const performed = entry.sets.filter((set) => set.reps > 0)
+  if (performed.length > 0) return describeSetsWithRest(performed, entry.restSeconds, config)
+  return config.repsOptional && entry.sets.length > 0 ? describeSetsWithRest(entry.sets, entry.restSeconds, config) : ''
 }
 
 export function describeSessionSummary(summary: SessionSummary): string {

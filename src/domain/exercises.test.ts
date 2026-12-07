@@ -140,7 +140,7 @@ describe('durées en minutes et secondes', () => {
 describe('renommage d’un exercice', () => {
   const press = { ...createExercise('strength'), id: 'press', name: 'Presse' }
   const curl = { ...createExercise('strength'), id: 'curl', name: 'Curl' }
-  const session = { ...createEmptySession('2026-11-01'), entries: [createEntry(press, press.defaults, null), createEntry(curl, curl.defaults, null)] }
+  const session = { ...createEmptySession('2026-11-01'), entries: [createEntry(press, press.defaults), createEntry(curl, curl.defaults)] }
   const profile = { ...createProfile('Alex'), exercises: [press, curl], sessions: [session] }
 
   it('refuse un nom vide', () => {
@@ -152,6 +152,13 @@ describe('renommage d’un exercice', () => {
     const renamed = withSavedExercise(profile, { ...press, name: 'Presse à cuisses' })
     expect(renamed.exercises.find((item) => item.id === 'press')?.name).toBe('Presse à cuisses')
     expect(renamed.sessions[0]!.entries.map((entry) => entry.exerciseName)).toEqual(['Presse à cuisses', 'Curl'])
+  })
+
+  it('reporte les nouvelles valeurs de l’exercice dans les parcours qui l’utilisent', () => {
+    const legDay = { ...createRoutine(), name: 'Leg day', items: [{ id: 'i', exerciseId: 'press', targets: { ...press.defaults, weightKg: 10 }, notes: '' }] }
+    const heavier = { ...press, defaults: { ...press.defaults, weightKg: 60 } }
+    const saved = withSavedExercise({ ...profile, routines: [legDay] }, heavier)
+    expect(saved.routines[0]!.items[0]!.targets.weightKg).toBe(60)
   })
 
   it('garde le nom enregistré d’un exercice supprimé', () => {

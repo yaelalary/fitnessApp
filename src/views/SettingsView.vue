@@ -10,6 +10,7 @@ import ProfilesManager from '@/components/profiles/ProfilesManager.vue'
 import GistSettings from '@/components/settings/GistSettings.vue'
 import HandednessSettings from '@/components/settings/HandednessSettings.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import CheckboxField from '@/components/ui/CheckboxField.vue'
 import { useTourStore } from '@/stores/tour'
 
 const settings = useSettingsStore()
@@ -75,6 +76,11 @@ async function disconnect() {
     <section class="stack">
       <h2 class="section-title">Affichage</h2>
       <HandednessSettings :model-value="settings.handedness" @update:model-value="settings.setHandedness" />
+      <CheckboxField
+        label="Demander confirmation avant de mettre à jour un exercice"
+        :model-value="settings.confirmExerciseUpdate"
+        @update:model-value="settings.setConfirmExerciseUpdate"
+      />
     </section>
 
     <section class="stack">

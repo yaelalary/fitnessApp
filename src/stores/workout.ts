@@ -130,7 +130,7 @@ export const useWorkoutStore = defineStore('workout', () => {
     const exercise = findById(requireActiveProfile().exercises, exerciseId)
     if (!exercise) throw new Error('Cet exercice n’existe plus.')
     const updated = applyTargetsToExercise(exercise, targets)
-    await updateActiveProfile((profile) => ({ ...profile, exercises: upsertById(profile.exercises, updated) }))
+    await updateActiveProfile((profile) => withSavedExercise(profile, updated))
   }
 
   async function saveMeasure(measure: Measure) {

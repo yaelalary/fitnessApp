@@ -1,17 +1,18 @@
-import type { BrandId, CategoryId, Exercise, ExerciseTargets, Profile, SetTarget } from './types'
-import { CATEGORIES, CATEGORY_ORDER, categoryOf, formatReps, type CategoryConfig } from './categories'
-import { hasIdenticalSets, targetSets } from './setTargets'
+import type { BrandId, CategoryId, Exercise, ExerciseTargets, Profile } from './types'
+import { CATEGORIES, CATEGORY_ORDER, categoryOf } from './categories'
+import { describeSetsWithRest, targetSets } from './setTargets'
 import { BRANDS, findMachine, type CatalogEntry } from './machines'
 import { createId } from './ids'
 import { describeMuscles } from './muscles'
 import { searchableText } from './text'
-import { formatDuration, formatRest } from './dates'
-import { countLabel, formatNumber } from './numbers'
+import { formatDuration } from './dates'
+import { countLabel } from './numbers'
 import { applySettings, targetIntervals, withTargetIntervals } from './intervals'
 import type { CardioSettingId } from './cardioSettings'
 import { nonNegative, requiredText, type ValidationErrors } from './validation'
 import { upsertById } from './collections'
 import { withCurrentExerciseNames } from './sessions'
+import { withExerciseTargets } from './routines'
 
 export type ExerciseField = 'name' | 'sets' | 'reps' | 'weightKg' | 'restSeconds' | 'durationMinutes'
 
@@ -56,7 +57,12 @@ export function validateExerciseName(name: string): string | undefined {
 export function withSavedExercise(profile: Profile, exercise: Exercise): Profile {
   const exercises = upsertById(profile.exercises, exercise)
   const exercisesById = new Map(exercises.map((item) => [item.id, item]))
-  return { ...profile, exercises, sessions: profile.sessions.map((session) => withCurrentExerciseNames(session, exercisesById)) }
+  return {
+    ...profile,
+    exercises,
+    routines: withExerciseTargets(profile.routines, exercise),
+    sessions: profile.sessions.map((session) => withCurrentExerciseNames(session, exercisesById)),
+  }
 }
 
 export function validateExercise(exercise: Exercise): ValidationErrors<ExerciseField> {
@@ -83,25 +89,7 @@ export function describeTargets(targets: ExerciseTargets, category: CategoryId):
     const duration = formatDuration(targets.durationMinutes) || 'Durée libre'
     return steps > 1 ? `${duration} · ${countLabel(steps, 'palier')}` : duration
   }
-  const parts = [describeTargetSets(targetSets(targets), config)]
-  if (config.usesRest && targets.restSeconds > 0) parts.push(`récup ${formatRest(targets.restSeconds)}`)
-  return parts.join(' · ')
-}
-
-function describeSet(set: SetTarget, config: CategoryConfig): string {
-  const reps = set.reps > 0 ? formatReps(config, set.reps) : ''
-  if (!config.usesWeight || set.weightKg <= 0) return reps
-  return reps ? `${reps} × ${formatNumber(set.weightKg)} kg` : `${formatNumber(set.weightKg)} kg`
-}
-
-function describeTargetSets(sets: readonly SetTarget[], config: CategoryConfig): string {
-  const noun = countLabel(sets.length, config.setNoun.singular, config.setNoun.plural)
-  if (sets.length === 0) return noun
-  if (!hasIdenticalSets(sets)) return sets.map((set) => describeSet(set, config)).join(', ')
-  const [first] = sets
-  if (first.reps <= 0) return [noun, config.usesWeight && first.weightKg > 0 ? `${formatNumber(first.weightKg)} kg` : ''].filter(Boolean).join(' · ')
-  const count = `${sets.length} × ${formatReps(config, first.reps)}`
-  return config.usesWeight && first.weightKg > 0 ? `${count} · ${formatNumber(first.weightKg)} kg` : count
+  return describeSetsWithRest(targetSets(targets), targets.restSeconds, config)
 }
 
 export function describeEquipment(exercise: Exercise): string {

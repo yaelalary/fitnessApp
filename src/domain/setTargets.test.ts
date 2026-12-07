@@ -59,7 +59,7 @@ describe('séries de l’objectif', () => {
       { reps: 12, weightKg: 20 },
       { reps: 10, weightKg: 25 },
     ])
-    expect(createEntry(exercise, targets, null).sets).toEqual([
+    expect(createEntry(exercise, targets).sets).toEqual([
       { reps: 12, weightKg: 20, done: false },
       { reps: 10, weightKg: 25, done: false },
     ])

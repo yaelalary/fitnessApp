@@ -20,7 +20,7 @@ export function useSessionLauncher() {
   }
 
   function startFromRoutine(routine: Routine) {
-    open(createSessionFromRoutine(routine, workout.exercisesById, workout.sessions))
+    open(createSessionFromRoutine(routine, workout.exercisesById))
   }
 
   function startEmpty() {

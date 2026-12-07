@@ -95,7 +95,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     route: HOME,
     target: 'home-start',
     title: 'Lance ta séance',
-    message: 'Tes parcours s’affichent ici avec un bouton « Démarrer ». Je remplis les charges de ta dernière séance.',
+    message: 'Tes parcours s’affichent ici avec un bouton « Démarrer ». Je remplis la séance avec les valeurs de tes exercices.',
     gesture: 'cheer',
     expression: 'amazed',
   },

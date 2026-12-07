@@ -1,5 +1,7 @@
 import type { ExerciseTargets, SetTarget } from './types'
-import { toSafeNumber } from './numbers'
+import { countLabel, formatNumber, toSafeNumber } from './numbers'
+import { formatReps, type CategoryConfig } from './categories'
+import { formatRest } from './dates'
 
 const NEW_SET: SetTarget = { reps: 10, weightKg: 0 }
 
@@ -47,4 +49,26 @@ export function patchTargetSetAt(sets: readonly SetTarget[], index: number, patc
 export function normalizeSetTarget(value: unknown): SetTarget {
   const raw = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
   return { reps: toSafeNumber(raw.reps), weightKg: toSafeNumber(raw.weightKg) }
+}
+
+function describeSet(set: SetTarget, config: CategoryConfig): string {
+  const reps = set.reps > 0 ? formatReps(config, set.reps) : ''
+  if (!config.usesWeight || set.weightKg <= 0) return reps
+  return reps ? `${reps} × ${formatNumber(set.weightKg)} kg` : `${formatNumber(set.weightKg)} kg`
+}
+
+export function describeSets(sets: readonly SetTarget[], config: CategoryConfig): string {
+  const noun = countLabel(sets.length, config.setNoun.singular, config.setNoun.plural)
+  if (sets.length === 0) return noun
+  if (!hasIdenticalSets(sets)) return sets.map((set) => describeSet(set, config)).join(', ')
+  const [first] = sets
+  if (first.reps <= 0) return [noun, config.usesWeight && first.weightKg > 0 ? `${formatNumber(first.weightKg)} kg` : ''].filter(Boolean).join(' · ')
+  const count = `${sets.length} × ${formatReps(config, first.reps)}`
+  return config.usesWeight && first.weightKg > 0 ? `${count} · ${formatNumber(first.weightKg)} kg` : count
+}
+
+export function describeSetsWithRest(sets: readonly SetTarget[], restSeconds: number, config: CategoryConfig): string {
+  const parts = [describeSets(sets, config)]
+  if (config.usesRest && restSeconds > 0) parts.push(`récup ${formatRest(restSeconds)}`)
+  return parts.filter(Boolean).join(' · ')
 }

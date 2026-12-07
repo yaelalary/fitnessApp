@@ -86,6 +86,17 @@ export function anySetChange(changes: TargetChanges): SetTargetChange {
   }
 }
 
+export type ExerciseUpdateSource = 'session' | 'routine'
+
+const UPDATE_SOURCES: Record<ExerciseUpdateSource, string> = {
+  session: 'cette séance',
+  routine: 'ce parcours',
+}
+
+export function exerciseUpdateMessage(source: ExerciseUpdateSource): string {
+  return `Les valeurs de ${UPDATE_SOURCES[source]} remplaceront celles de l’exercice. Elles seront reprises au démarrage de tes prochaines séances, dans tous tes parcours.`
+}
+
 export function applyTargetsToExercise(exercise: Exercise, targets: ExerciseTargets): Exercise {
   const used = targets.intervals ? settingsUsedIn(targets.intervals) : []
   const settings = CARDIO_SETTING_ORDER.filter((id) => exercise.settings.includes(id) || used.includes(id))

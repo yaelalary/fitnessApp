@@ -14,6 +14,7 @@ import { useConfirm } from '@/composables/useConfirm'
 import { useExerciseDefaultsUpdate } from '@/composables/useExerciseDefaultsUpdate'
 import AppButton from '@/components/ui/AppButton.vue'
 import ConfirmActionDialog from '@/components/ui/ConfirmActionDialog.vue'
+import ExerciseUpdateDialog from '@/components/exercises/ExerciseUpdateDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import FormField from '@/components/ui/FormField.vue'
@@ -37,7 +38,8 @@ const baseline = cloneData(draft.value)
 const errors = ref<ValidationErrors<RoutineField>>({})
 const pickerOpen = ref(false)
 const confirm = useConfirm()
-const exerciseDefaults = useExerciseDefaultsUpdate()
+const exerciseDefaults = useExerciseDefaultsUpdate('routine')
+const { dialog: updateDialog, respond: respondToUpdate } = exerciseDefaults
 
 function initialDraft(): Routine {
   if (existing) return cloneData(existing)
@@ -187,5 +189,6 @@ async function remove() {
       @choose="leaveGuard.choose"
     />
     <ConfirmActionDialog :request="confirm.request.value" @respond="confirm.respond" />
+    <ExerciseUpdateDialog :open="updateDialog.open" :message="updateDialog.message" @respond="respondToUpdate" />
   </div>
 </template>
