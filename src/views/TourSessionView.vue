@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { createTourDemo } from '@/domain/tour'
+import { isEntryComplete } from '@/domain/sessions'
 import AppButton from '@/components/ui/AppButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import SessionEntryCard from '@/components/sessions/SessionEntryCard.vue'
@@ -9,6 +10,7 @@ const DEMO_SESSION_ID = 'visite-seance'
 
 const demo = createTourDemo()
 const entry = ref(demo.entry)
+const inProgress = computed(() => !isEntryComplete(entry.value))
 </script>
 
 <template>
@@ -20,6 +22,7 @@ const entry = ref(demo.entry)
       :exercise="demo.exercise"
       :image-src="null"
       :previous="demo.previous"
+      :current="inProgress"
       @update="entry = $event"
     />
     <div class="sticky-actions">

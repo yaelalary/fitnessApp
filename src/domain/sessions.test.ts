@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
-import { addSet, canStartSession, completeAllEntries, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
+import { addSet, canStartSession, completeAllEntries, currentEntryIds, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
 import { buildProgression } from './stats'
 
@@ -244,5 +244,26 @@ describe('exercice passé', () => {
 
   it('n’ajoute pas de point à la courbe de progression', () => {
     expect(buildProgression([...history, brokenMachineDay], 'press', 'maxWeight').map((point) => point.id)).toEqual(['old'])
+  })
+})
+
+describe('exercice en cours', () => {
+  const base = history[0].entries[0]
+  const todo = (id: string) => ({ ...base, id, sets: base.sets.map((set) => ({ ...set, done: false })) })
+  const finished = { ...base, id: 'fini' }
+  const halfway = { ...todo('entame'), sets: [{ ...base.sets[0], done: true }, { ...base.sets[1], done: false }] }
+  const sessionOf = (entries: Session['entries']): Session => ({ ...history[0], entries })
+
+  it('désigne le premier exercice à faire quand rien n’est commencé', () => {
+    expect([...currentEntryIds(sessionOf([finished, todo('a'), todo('b')]))]).toEqual(['a'])
+  })
+
+  it('désigne l’exercice entamé, même s’il n’est pas le premier de la liste', () => {
+    expect([...currentEntryIds(sessionOf([todo('a'), halfway, todo('b')]))]).toEqual(['entame'])
+  })
+
+  it('ignore les exercices passés et ne désigne rien quand tout est fini', () => {
+    expect([...currentEntryIds(sessionOf([{ ...todo('a'), skipped: true }, todo('b')]))]).toEqual(['b'])
+    expect(currentEntryIds(sessionOf([finished])).size).toBe(0)
   })
 })

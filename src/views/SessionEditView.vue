@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Exercise, SessionEntry } from '@/domain/types'
 import { hasSameTargets, targetsFromEntry } from '@/domain/exerciseDefaults'
-import { exerciseFromEntry, hasPendingEntries } from '@/domain/sessions'
+import { currentEntryIds, exerciseFromEntry, hasPendingEntries } from '@/domain/sessions'
 import { exercisesMissingFromRoutine } from '@/domain/routines'
 import { findById } from '@/domain/collections'
 import { exerciseImageSrc } from '@/domain/images'
@@ -67,6 +67,7 @@ function applyToExercise(entry: SessionEntry) {
 }
 
 const subtitle = computed(() => (session.value ? formatLongDate(session.value.date) : ''))
+const currentIds = computed(() => (session.value && !saved.value ? currentEntryIds(session.value) : new Set<string>()))
 const rows = computed(() =>
   (session.value?.entries ?? []).map((entry, index) => {
     const exercise = workout.exercisesById.get(entry.exerciseId) ?? exerciseFromEntry(entry)
@@ -77,6 +78,7 @@ const rows = computed(() =>
       imageSrc: exerciseImageSrc(exercise, workout.images),
       previous: editor.previousEntryFor(entry.exerciseId),
       exerciseUpdate: exerciseUpdateFor(entry),
+      current: currentIds.value.has(entry.id),
     }
   }),
 )
@@ -194,6 +196,7 @@ async function remove() {
             :image-src="row.imageSrc"
             :previous="row.previous"
             :exercise-update="row.exerciseUpdate"
+            :current="row.current"
             @update="editor.updateEntry"
             @move="moveBy(row, $event)"
             @remove="editor.removeEntry(row.entry.id)"

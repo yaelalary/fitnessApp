@@ -28,6 +28,7 @@ const props = defineProps<{
   imageSrc: string | null
   previous: SessionEntry | null
   exerciseUpdate?: ExerciseUpdateProps | null
+  current?: boolean
 }>()
 
 const emit = defineEmits<{ update: [entry: SessionEntry]; move: [offset: -1 | 1]; remove: []; 'apply-to-exercise': [] }>()
@@ -55,7 +56,7 @@ function patchSet(index: number, changes: Partial<SetLog>) {
 </script>
 
 <template>
-  <article :id="anchorId" class="card stack entry" :class="{ 'entry--complete': complete }">
+  <article :id="anchorId" class="card stack entry" :class="{ 'entry--complete': complete, 'entry--current': current }">
     <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable hide-equipment>
       <DragHandle :item-label="exercise.name" @move="emit('move', $event)" />
     </ExerciseSummary>
@@ -116,7 +117,12 @@ function patchSet(index: number, changes: Partial<SetLog>) {
   transition: border-color var(--duration-medium) var(--easing);
 }
 
-.entry--complete {
+.entry--complete,
+.entry--current {
   border-color: var(--color-success);
+}
+
+.entry--current {
+  border-style: dashed;
 }
 </style>

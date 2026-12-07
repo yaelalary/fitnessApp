@@ -169,6 +169,7 @@ export function summarizeSession(session: Session): SessionSummary {
 }
 
 interface CompletionRule {
+  isStarted: (entry: SessionEntry) => boolean
   isPending: (entry: SessionEntry) => boolean
   isComplete: (entry: SessionEntry) => boolean
   complete: (entry: SessionEntry) => SessionEntry
@@ -176,11 +177,13 @@ interface CompletionRule {
 
 const COMPLETION_RULES: Record<TrackingMode, CompletionRule> = {
   sets: {
+    isStarted: (entry) => entry.sets.some((set) => set.done),
     isPending: (entry) => entry.sets.some((set) => !set.done),
     isComplete: (entry) => entry.sets.length > 0 && entry.sets.every((set) => set.done),
     complete: (entry) => ({ ...entry, sets: entry.sets.map((set) => ({ ...set, done: true })) }),
   },
   duration: {
+    isStarted: (entry) => entry.intervals.some((interval) => interval.done),
     isPending: (entry) => entry.intervals.some((interval) => !interval.done),
     isComplete: (entry) => entry.intervals.length > 0 && entry.intervals.every((interval) => interval.done),
     complete: (entry) => ({ ...entry, intervals: entry.intervals.map((interval) => ({ ...interval, done: true })) }),
@@ -193,6 +196,13 @@ function completionRuleOf(entry: SessionEntry): CompletionRule {
 
 export function isEntryComplete(entry: SessionEntry): boolean {
   return completionRuleOf(entry).isComplete(entry)
+}
+
+export function currentEntryIds(session: Session): Set<string> {
+  const unfinished = performedEntries(session).filter((entry) => !isEntryComplete(entry))
+  const started = unfinished.filter((entry) => completionRuleOf(entry).isStarted(entry))
+  const current = started.length > 0 ? started : unfinished.slice(0, 1)
+  return new Set(current.map((entry) => entry.id))
 }
 
 export function completeAllEntries(session: Session): Session {
