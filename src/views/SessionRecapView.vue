@@ -4,6 +4,7 @@ import { findById } from '@/domain/collections'
 import { summarizeSession } from '@/domain/sessions'
 import { recapMessage, sessionRecords } from '@/domain/recap'
 import { factTotals, funFacts } from '@/domain/funFacts'
+import { seedFromText } from '@/domain/random'
 import { useWorkoutStore } from '@/stores/workout'
 import AppButton from '@/components/ui/AppButton.vue'
 import ConfettiBurst from '@/components/ui/ConfettiBurst.vue'
@@ -20,7 +21,7 @@ const workout = useWorkoutStore()
 const session = computed(() => findById(workout.sessions, props.id) ?? null)
 const summary = computed(() => (session.value ? summarizeSession(session.value) : null))
 const records = computed(() => (session.value ? sessionRecords(session.value, workout.sessions) : []))
-const facts = computed(() => (session.value ? funFacts(factTotals([session.value])) : []))
+const facts = computed(() => (session.value ? funFacts(factTotals([session.value]), seedFromText(session.value.id)) : []))
 const hasRecords = computed(() => records.value.length > 0)
 const hasFacts = computed(() => facts.value.length > 0)
 const message = computed(() => recapMessage({ name: workout.activeProfile?.name ?? '', recordCount: records.value.length }))
