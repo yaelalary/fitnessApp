@@ -13,6 +13,7 @@ import { loadRefillTimer, saveRefillTimer } from '@/services/refillStorage'
 import type { AppNotification } from '@/services/notifications'
 import { announce } from '@/services/alerts'
 import { useDeadlineTicker } from '@/composables/useDeadlineTicker'
+import { useSettingsStore } from '@/stores/settings'
 
 export const REFILL_READY_NOTIFICATION: AppNotification = {
   title: 'Gourde',
@@ -21,10 +22,11 @@ export const REFILL_READY_NOTIFICATION: AppNotification = {
 }
 
 export const useRefillStore = defineStore('refill', () => {
+  const settings = useSettingsStore()
   const timer = ref<RefillTimer>(loadRefillTimer())
   const { now, refresh } = useDeadlineTicker(
     () => timer.value.run?.endsAt ?? null,
-    () => announce(REFILL_READY_NOTIFICATION),
+    () => announce(REFILL_READY_NOTIFICATION, settings.notificationsEnabled),
   )
 
   const phase = computed(() => refillPhase(timer.value, now.value))

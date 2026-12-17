@@ -10,6 +10,7 @@ export interface AppSettings {
   handedness: Handedness
   onboardedProfileIds: string[]
   confirmExerciseUpdate: boolean
+  notificationsEnabled: boolean
 }
 
 const SETTINGS_KEY = 'carnet-muscu:settings'
@@ -22,6 +23,7 @@ export function resolveSettings(stored: Partial<AppSettings>, defaultGistId: str
     handedness: normalizeHandedness(stored.handedness),
     onboardedProfileIds: normalizeOnboardedProfileIds(stored.onboardedProfileIds),
     confirmExerciseUpdate: stored.confirmExerciseUpdate !== false,
+    notificationsEnabled: stored.notificationsEnabled !== false,
   }
 }
 

@@ -1,4 +1,6 @@
-export type NotificationAccess = 'unsupported' | 'default' | 'granted' | 'denied'
+import type { NotificationAccess } from '@/domain/notifications'
+
+export type { NotificationAccess }
 
 export interface AppNotification {
   title: string

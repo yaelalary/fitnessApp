@@ -5,8 +5,10 @@ import { isRestRunning, restBelongsTo, restOverNotification, startRest, type Res
 import { loadRestTimer, saveRestTimer } from '@/services/restStorage'
 import { announce } from '@/services/alerts'
 import { useDeadlineTicker } from '@/composables/useDeadlineTicker'
+import { useSettingsStore } from '@/stores/settings'
 
 export const useRestStore = defineStore('rest', () => {
+  const settings = useSettingsStore()
   const rest = ref<RestTimer | null>(loadRestTimer(Date.now()))
 
   function update(next: RestTimer | null) {
@@ -15,7 +17,7 @@ export const useRestStore = defineStore('rest', () => {
   }
 
   function finish() {
-    if (rest.value) announce(restOverNotification(rest.value))
+    if (rest.value) announce(restOverNotification(rest.value), settings.notificationsEnabled)
     update(null)
   }
 

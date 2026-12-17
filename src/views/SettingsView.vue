@@ -32,10 +32,11 @@ const tour = useTourStore()
     />
 
     <NotificationSettings
-      :access="notifications.access.value"
+      :state="notifications.state.value"
       :requesting="notifications.requesting.value"
       :test-failed="notifications.testFailed.value"
       @request="notifications.request"
+      @update:enabled="notifications.setEnabled"
       @test="notifications.sendTest(REFILL_READY_NOTIFICATION)"
     />
 

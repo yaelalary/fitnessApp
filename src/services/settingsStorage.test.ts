@@ -10,6 +10,7 @@ describe('resolveSettings', () => {
       handedness: 'right',
       onboardedProfileIds: [],
       confirmExerciseUpdate: true,
+      notificationsEnabled: true,
     })
     expect(resolveSettings({ gistId: '  ' }, 'abc').gistId).toBe('abc')
   })
@@ -17,7 +18,7 @@ describe('resolveSettings', () => {
   it('garde le gist et le jeton saisis sur l’appareil', () => {
     expect(
       resolveSettings(
-        { gistId: 'perso', token: 't', activeProfileId: 'p', handedness: 'left', onboardedProfileIds: ['p'], confirmExerciseUpdate: false },
+        { gistId: 'perso', token: 't', activeProfileId: 'p', handedness: 'left', onboardedProfileIds: ['p'], confirmExerciseUpdate: false, notificationsEnabled: false },
         'abc',
       ),
     ).toEqual({
@@ -27,6 +28,7 @@ describe('resolveSettings', () => {
       handedness: 'left',
       onboardedProfileIds: ['p'],
       confirmExerciseUpdate: false,
+      notificationsEnabled: false,
     })
   })
 })
