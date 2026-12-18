@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Exercise, ExerciseTargets, RoutineItem } from '@/domain/types'
 import DragHandle from '@/components/ui/DragHandle.vue'
+import StepNumber from '@/components/ui/StepNumber.vue'
 import NoteField from '@/components/ui/NoteField.vue'
 import RemoveItemButton from '@/components/ui/RemoveItemButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
@@ -23,7 +24,7 @@ defineEmits<{
 <template>
   <article class="card stack">
     <ExerciseSummary :exercise="exercise" :image-src="imageSrc" zoomable renamable hide-equipment>
-      <span class="numeric step">{{ index + 1 }}</span>
+      <StepNumber :value="index + 1" />
       <DragHandle :item-label="exercise.name" @move="$emit('move', $event)" />
     </ExerciseSummary>
     <TargetsEditor
@@ -45,9 +46,3 @@ defineEmits<{
   </article>
 </template>
 
-<style scoped>
-.step {
-  font-size: var(--text-2xl);
-  color: var(--color-text-faint);
-}
-</style>

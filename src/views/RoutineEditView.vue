@@ -22,6 +22,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import AddExerciseDialog from '@/components/exercises/AddExerciseDialog.vue'
 import RoutineItemRow from '@/components/routines/RoutineItemRow.vue'
 import SortableList from '@/components/ui/SortableList.vue'
+import CompactExerciseCard from '@/components/exercises/CompactExerciseCard.vue'
 import UnsavedChangesDialog from '@/components/ui/UnsavedChangesDialog.vue'
 
 const props = defineProps<{ id?: string; sourceId?: string }>()
@@ -143,8 +144,10 @@ async function remove() {
         <h2 class="section-title">Exercices</h2>
         <EmptyState v-if="rows.length === 0" title="Parcours vide" message="Ajoute les exercices dans l’ordre où tu les fais." />
         <SortableList :items="rows" :item-key="rowKey" @move="moveRow">
-          <template #default="{ item: row, index }">
+          <template #default="{ item: row, index, compact }">
+            <CompactExerciseCard v-if="compact" :exercise="row.exercise" :image-src="row.imageSrc" :position="index + 1" />
             <RoutineItemRow
+              v-else
               :item="row.item"
               :exercise="row.exercise"
               :image-src="row.imageSrc"

@@ -26,6 +26,7 @@ import AddExerciseDialog from '@/components/exercises/AddExerciseDialog.vue'
 import SessionEntryCard from '@/components/sessions/SessionEntryCard.vue'
 import SkippedEntryCard from '@/components/sessions/SkippedEntryCard.vue'
 import SortableList from '@/components/ui/SortableList.vue'
+import CompactExerciseCard from '@/components/exercises/CompactExerciseCard.vue'
 import RoutineUpdatePrompt from '@/components/sessions/RoutineUpdatePrompt.vue'
 
 const props = defineProps<{ id: string }>()
@@ -184,9 +185,10 @@ async function remove() {
       <AppButton v-if="canCompleteAll" icon="check" block @click="editor.completeAll">Tout cocher</AppButton>
 
       <SortableList :items="rows" :item-key="rowKey" @move="editor.moveEntry">
-        <template #default="{ item: row }">
+        <template #default="{ item: row, compact }">
+          <CompactExerciseCard v-if="compact" :exercise="row.exercise" :image-src="row.imageSrc" :muted="row.entry.skipped" />
           <SkippedEntryCard
-            v-if="row.entry.skipped"
+            v-else-if="row.entry.skipped"
             :entry="row.entry"
             :exercise="row.exercise"
             :image-src="row.imageSrc"
