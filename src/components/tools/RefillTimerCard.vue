@@ -32,7 +32,7 @@ const remaining = computed(() => formatClock(props.remainingSeconds))
 const readyAt = computed(() => (props.endsAt === null ? '' : formatTimeOfDay(props.endsAt)))
 const progressPercent = computed(() => `${Math.round(props.progress * 100)}%`)
 const durationHint = computed(() =>
-  isRunning.value ? 'Le nouveau délai s’appliquera au prochain remplissage.' : 'Temps à attendre entre deux remplissages.',
+  isRunning.value ? 'Le nouveau délai s’appliquera au prochain remplissage.' : '',
 )
 </script>
 
