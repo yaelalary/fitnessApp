@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, Routine, Session } from './types'
-import { addSet, canStartSession, completeAllEntries, currentEntryIds, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
+import { addSet, canStartSession, completeAllEntries, currentEntryIds, resumeEntryId, finishedSessions, SESSION_IN_PROGRESS_LABEL, startSessionLabel, createSessionFromRoutine, describePerformance, describeSessionSummary, findLastEntry, hasPendingEntries, isEntryComplete, removeSet, summarizeSession, updateSet } from './sessions'
 import { createExercise } from './exercises'
 import { buildProgression } from './stats'
 
@@ -274,5 +274,12 @@ describe('exercice en cours', () => {
   it('ignore les exercices passés et ne désigne rien quand tout est fini', () => {
     expect([...currentEntryIds(sessionOf([{ ...todo('a'), skipped: true }, todo('b')]))]).toEqual(['b'])
     expect(currentEntryIds(sessionOf([finished])).size).toBe(0)
+  })
+
+  it('reprend la séance sur l’exercice en cours, le premier de la liste s’il y en a plusieurs', () => {
+    const otherHalfway = { ...halfway, id: 'entame-2' }
+    expect(resumeEntryId(sessionOf([finished, todo('a'), halfway, otherHalfway]))).toBe('entame')
+    expect(resumeEntryId(sessionOf([finished, todo('a')]))).toBe('a')
+    expect(resumeEntryId(sessionOf([finished]))).toBeNull()
   })
 })

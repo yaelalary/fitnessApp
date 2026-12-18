@@ -190,6 +190,11 @@ export function currentEntryIds(session: Session): Set<string> {
   return new Set(current.map((entry) => entry.id))
 }
 
+export function resumeEntryId(session: Session): string | null {
+  const [first] = currentEntryIds(session)
+  return first ?? null
+}
+
 export function completeAllEntries(session: Session): Session {
   return { ...session, entries: session.entries.map((entry) => (entry.skipped ? entry : completionRuleOf(entry).complete(entry))) }
 }
