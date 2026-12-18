@@ -2,8 +2,10 @@ import type { Session } from '@/domain/types'
 import { normalizeSession } from '@/domain/profiles'
 import { keysWithPrefix, readJson, removeKey, writeJson } from './browserStorage'
 
+const DRAFTS_PREFIX = 'carnet-muscu:draft:'
+
 function draftPrefix(profileId: string): string {
-  return `carnet-muscu:draft:${profileId}:`
+  return `${DRAFTS_PREFIX}${profileId}:`
 }
 
 function draftKey(profileId: string, sessionId: string): string {
@@ -31,4 +33,8 @@ export function listSessionDrafts(profileId: string): Session[] {
   return keysWithPrefix(draftPrefix(profileId))
     .map(readDraft)
     .filter((session): session is Session => session !== null)
+}
+
+export function allDraftSessionIds(): string[] {
+  return keysWithPrefix(DRAFTS_PREFIX).map((key) => key.slice(key.lastIndexOf(':') + 1))
 }

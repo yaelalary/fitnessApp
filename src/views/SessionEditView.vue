@@ -28,6 +28,8 @@ import SkippedEntryCard from '@/components/sessions/SkippedEntryCard.vue'
 import SortableList from '@/components/ui/SortableList.vue'
 import CompactExerciseCard from '@/components/exercises/CompactExerciseCard.vue'
 import RoutineUpdatePrompt from '@/components/sessions/RoutineUpdatePrompt.vue'
+import LockerField from '@/components/sessions/LockerField.vue'
+import { useLockersStore } from '@/stores/lockers'
 
 const props = defineProps<{ id: string }>()
 
@@ -35,6 +37,9 @@ const router = useRouter()
 const workout = useWorkoutStore()
 const editor = useSessionEditor(props.id)
 const { session, saved, hasUnsavedChanges } = editor
+const lockers = useLockersStore()
+const tracksLocker = computed(() => !saved.value)
+const locker = computed(() => lockers.lockerOf(props.id))
 const { busy, error, run } = useAsyncAction()
 const pickerOpen = ref(false)
 const confirm = useConfirm()
@@ -139,6 +144,7 @@ async function discard() {
     destructive: true,
   })
   if (!confirmed) return
+  if (tracksLocker.value) lockers.clear(props.id)
   editor.discard()
   await router.push({ name: saved.value ? 'sessions' : 'home' })
 }
@@ -178,6 +184,7 @@ async function remove() {
         <FormField v-slot="field" label="Date">
           <input :id="field.id" type="date" required :value="session.date" @change="setDate" />
         </FormField>
+        <LockerField v-if="tracksLocker" :model-value="locker" @update:model-value="lockers.set(id, $event)" />
       </div>
 
       <EmptyState v-if="rows.length === 0" title="Séance vide" message="Ajoute les exercices au fur et à mesure." />

@@ -2,12 +2,12 @@
 import type { IconName } from './icons'
 import AppIcon from './AppIcon.vue'
 
-withDefaults(defineProps<{ icon: IconName; role?: 'alert' | 'timer' }>(), { role: 'alert' })
+withDefaults(defineProps<{ icon: IconName; role?: 'alert' | 'timer'; inline?: boolean }>(), { role: 'alert', inline: false })
 defineSlots<{ default(): unknown; actions(): unknown }>()
 </script>
 
 <template>
-  <div class="banner" :role="role">
+  <div class="banner" :class="{ 'banner--inline': inline }" :role="role">
     <p class="banner__text">
       <AppIcon :name="icon" />
       <slot />
@@ -28,6 +28,11 @@ defineSlots<{ default(): unknown; actions(): unknown }>()
   background: var(--color-accent);
   color: var(--color-on-accent);
   box-shadow: var(--shadow-raised);
+}
+
+.banner--inline {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
 }
 
 .banner__text {

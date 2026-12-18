@@ -6,6 +6,8 @@ import { recapMessage, sessionRecords } from '@/domain/recap'
 import { factTotals, funFacts } from '@/domain/funFacts'
 import { seedFromText } from '@/domain/random'
 import { useWorkoutStore } from '@/stores/workout'
+import { useLockerReminder } from '@/composables/useLockerReminder'
+import AlertBanner from '@/components/ui/AlertBanner.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import ConfettiBurst from '@/components/ui/ConfettiBurst.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -17,6 +19,7 @@ import RecordList from '@/components/recap/RecordList.vue'
 const props = defineProps<{ id: string }>()
 
 const workout = useWorkoutStore()
+const { reminder: lockerReminder } = useLockerReminder(props.id)
 
 const session = computed(() => findById(workout.sessions, props.id) ?? null)
 const summary = computed(() => (session.value ? summarizeSession(session.value) : null))
@@ -36,6 +39,7 @@ const message = computed(() => recapMessage({ name: workout.activeProfile?.name 
     <template v-else>
       <ConfettiBurst />
       <MascotMessage :title="message.title" :message="message.message" gesture="cheer" expression="happy" />
+      <AlertBanner v-if="lockerReminder" icon="lock" inline>{{ lockerReminder }}</AlertBanner>
 
       <section class="stack">
         <h2 class="section-title">{{ session.title }}</h2>
